@@ -35,7 +35,7 @@ Funciona nos navegadores atuais (Chrome, Edge, Firefox, Safari). Não funciona n
 Baixe o ZIP da [página de versões (Releases)](../../releases) ou clone o repositório:
 
 ```bash
-git clone https://github.com/USUARIO/dtext.git
+git clone https://github.com/danilotomazz/dtext.git
 ```
 
 Para usar, só a pasta **`dist/`** é necessária (e a pasta `php/`, se o site for em PHP). Não é preciso compilar nada.
@@ -61,11 +61,11 @@ Para usar, só a pasta **`dist/`** é necessária (e a pasta `php/`, se o site f
 O `<textarea>` é atualizado sozinho, então o formulário envia o HTML normalmente. Também dá para ler e alterar o conteúdo
 por código: `editor.value` / `editor.value = '<p>…</p>'`.
 
-Ou direto de uma CDN, sem baixar nada (troque `USUARIO` e a versão):
+Ou direto de uma CDN, sem baixar nada (troque a versão, se quiser outra):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/USUARIO/dtext@v1.0.0/dist/dtext.css">
-<script src="https://cdn.jsdelivr.net/gh/USUARIO/dtext@v1.0.0/dist/dtext.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/danilotomazz/dtext@v1.0.0/dist/dtext.css">
+<script src="https://cdn.jsdelivr.net/gh/danilotomazz/dtext@v1.0.0/dist/dtext.js"></script>
 ```
 
 ### 3. Usar num CMS em PHP
