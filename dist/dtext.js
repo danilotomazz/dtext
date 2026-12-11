@@ -1,4 +1,4 @@
-/*! DText v1.0.0 | idealizado por Danilo Tomaz | MIT | gerado em 2026-12-11 11:38 */
+/*! DText v1.0.0 | idealizado por Danilo Tomaz | MIT | gerado em 2026-12-11 11:50 */
 /* ---- core/dtext.js ---- */
 /*!
  * DText — editor WYSIWYG em HTML, CSS e JavaScript puro.
@@ -10269,6 +10269,11 @@
 			(o.style ? '<style>' + o.style + '</style>' : '') +
 			'</head><body' + (o.bodyClass ? ' class="' + u.escapeHtml(o.bodyClass) + '"' : '') + '>' +
 			body +
+			// links para âncoras (#nome) rolam a própria página: sem isso o <base> os mandaria para outra aba
+			'<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\'#\']");' +
+			'if(!a)return;e.preventDefault();var id=decodeURIComponent(a.getAttribute("href").slice(1));' +
+			'var el=id?document.getElementById(id):null;if(el){el.scrollIntoView({behavior:"smooth",block:"start"});}' +
+			'else if(!id){window.scrollTo({top:0,behavior:"smooth"});}});<\/script>' +
 			// visualizador das galerias (o mesmo de dist/dtext-gallery.js no site)
 			(/dt-gallery/.test(body) && window.DTextGalleryViewer ? '<script>' + window.DTextGalleryViewer.source.replace(/<\/(script)/gi, '<\\/$1') + '<\/script>' : '') +
 			'</body></html>';
@@ -10562,6 +10567,29 @@
 			var bar = dom.create('div', { class: 'dt-link-popup' }, null, doc);
 			var href = a.getAttribute('href') || '';
 			var go = dom.create('a', { class: 'dt-link-url', href: href, target: '_blank', rel: 'noopener noreferrer', title: href }, href, doc);
+			if (/^#/.test(href)) {
+				// âncora da própria notícia: rola o editor até ela, sem abrir outra aba
+				go.removeAttribute('target');
+				go.addEventListener('click', function (e) {
+					e.preventDefault();
+					var id = decodeURIComponent(href.slice(1));
+					var el = null;
+					Array.prototype.some.call(editor.area.querySelectorAll('[id]'), function (x) {
+						if (x.id === id) {
+							el = x;
+							return true;
+						}
+						return false;
+					});
+					editor.popup.close(true);
+					if (el) {
+						el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+						s.setCursorIn(el, true);
+					} else {
+						editor.message && editor.message.warning(editor.i18n('Anchor "%s" not found in the text', id));
+					}
+				});
+			}
 			bar.appendChild(go);
 			var btn = function (icon, label, fn) {
 				var b = dom.create('button', { type: 'button', class: 'dt-btn', title: editor.i18n(label), 'aria-label': editor.i18n(label) },
@@ -16150,7 +16178,8 @@ DText.i18n.add('pt_br', {
 	'%d of %d': '%d de %d',
 	'No results': 'Nenhum resultado',
 	'%d replacements': '%d substituições',
-	'Find and replace (Ctrl+F)': 'Buscar e substituir (Ctrl+F)'
+	'Find and replace (Ctrl+F)': 'Buscar e substituir (Ctrl+F)',
+	'Anchor "%s" not found in the text': 'Âncora "%s" não encontrada no texto'
 });;
 
 /* ---- langs/en.js ---- */

@@ -360,5 +360,6 @@ DText.i18n.add('pt_br', {
 	'%d of %d': '%d de %d',
 	'No results': 'Nenhum resultado',
 	'%d replacements': '%d substituições',
-	'Find and replace (Ctrl+F)': 'Buscar e substituir (Ctrl+F)'
+	'Find and replace (Ctrl+F)': 'Buscar e substituir (Ctrl+F)',
+	'Anchor "%s" not found in the text': 'Âncora "%s" não encontrada no texto'
 });

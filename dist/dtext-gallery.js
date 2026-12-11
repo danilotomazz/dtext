@@ -1,4 +1,4 @@
-/*! DText v1.0.0 | idealizado por Danilo Tomaz | MIT | gerado em 2026-12-11 11:38 */
+/*! DText v1.0.0 | idealizado por Danilo Tomaz | MIT | gerado em 2026-12-11 11:50 */
 /**
  * Visualizador das galerias do DText (para o SITE público e também usado pelo editor).
  *

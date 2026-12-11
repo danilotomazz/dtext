@@ -102,6 +102,11 @@
 			(o.style ? '<style>' + o.style + '</style>' : '') +
 			'</head><body' + (o.bodyClass ? ' class="' + u.escapeHtml(o.bodyClass) + '"' : '') + '>' +
 			body +
+			// links para âncoras (#nome) rolam a própria página: sem isso o <base> os mandaria para outra aba
+			'<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\'#\']");' +
+			'if(!a)return;e.preventDefault();var id=decodeURIComponent(a.getAttribute("href").slice(1));' +
+			'var el=id?document.getElementById(id):null;if(el){el.scrollIntoView({behavior:"smooth",block:"start"});}' +
+			'else if(!id){window.scrollTo({top:0,behavior:"smooth"});}});<\/script>' +
 			// visualizador das galerias (o mesmo de dist/dtext-gallery.js no site)
 			(/dt-gallery/.test(body) && window.DTextGalleryViewer ? '<script>' + window.DTextGalleryViewer.source.replace(/<\/(script)/gi, '<\\/$1') + '<\/script>' : '') +
 			'</body></html>';

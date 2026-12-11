@@ -206,6 +206,29 @@
 			var bar = dom.create('div', { class: 'dt-link-popup' }, null, doc);
 			var href = a.getAttribute('href') || '';
 			var go = dom.create('a', { class: 'dt-link-url', href: href, target: '_blank', rel: 'noopener noreferrer', title: href }, href, doc);
+			if (/^#/.test(href)) {
+				// âncora da própria notícia: rola o editor até ela, sem abrir outra aba
+				go.removeAttribute('target');
+				go.addEventListener('click', function (e) {
+					e.preventDefault();
+					var id = decodeURIComponent(href.slice(1));
+					var el = null;
+					Array.prototype.some.call(editor.area.querySelectorAll('[id]'), function (x) {
+						if (x.id === id) {
+							el = x;
+							return true;
+						}
+						return false;
+					});
+					editor.popup.close(true);
+					if (el) {
+						el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+						s.setCursorIn(el, true);
+					} else {
+						editor.message && editor.message.warning(editor.i18n('Anchor "%s" not found in the text', id));
+					}
+				});
+			}
 			bar.appendChild(go);
 			var btn = function (icon, label, fn) {
 				var b = dom.create('button', { type: 'button', class: 'dt-btn', title: editor.i18n(label), 'aria-label': editor.i18n(label) },
