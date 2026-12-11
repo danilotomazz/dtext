@@ -1,30 +1,112 @@
 # DText
 
-Editor de texto **WYSIWYG** para notícias, escrito em **JavaScript puro** (sem jQuery, sem frameworks, sem dependências),
-com integração pronta para **PHP 7.4+**. Interface em português (e inglês), pensado para quem escreve notícias num CMS.
+Editor de texto **WYSIWYG** ("o que você vê é o que você obtém") para notícias, escrito em **JavaScript puro**
+(sem jQuery, sem frameworks, sem dependências), com integração pronta para **PHP 7.4+**.
+A interface é em português (e inglês) e foi pensada para quem escreve notícias num CMS.
+
+### ▶ [Experimente no playground](https://danilotomazz.github.io/dtext/)
+
+Abra **https://danilotomazz.github.io/dtext/** e use o editor direto no navegador, sem instalar nada. A página traz uma
+notícia de exemplo para editar e explica cada recurso, com botões que colocam exemplos prontos no editor.
 
 > Idealizado por **Danilo Tomaz**. Licença MIT.
 
 ## Recursos
 
-- **Texto:** negrito, itálico, sublinhado, tachado, sobrescrito/subscrito, código, cores, marca-texto, fonte e tamanho,
-  altura de linha, alinhamento, recuo, títulos, maiúsculas/minúsculas, copiar formatação, limpar formatação.
-- **Listas:** com marcadores, numeradas e de tarefas (com caixas de seleção), em vários níveis (Tab / Shift+Tab).
-- **Blocos de notícia:** citação em destaque, caixa de destaque, recolher/expandir, colunas (2 a 6), linha horizontal, símbolos.
-- **Imagens:** inserir por envio ou URL, legenda, alinhamento com texto ao redor, largura por slider ou **arrastando as alças**,
-  mover arrastando, envio direto arrastando fotos do computador ou colando um print.
-- **Galeria de fotos** com capa, ordem, descrições e visualizador para o site público (`dtext-gallery.js`).
-- **Vídeo do YouTube**, **arquivos** (PDF/ZIP para baixar), **links** e **âncoras** dentro da notícia.
-- **Tabelas:** inserir pela grade, selecionar várias células, mesclar/dividir, inserir/excluir linhas e colunas,
-  redimensionar colunas arrastando.
-- **Colar do Word e de sites** com limpeza automática (ou perguntando: manter / limpar / só texto).
-- **Buscar e substituir** (Ctrl+F / Ctrl+H), ignorando acentos.
-- **Barra flutuante** ao selecionar texto.
-- **Código-fonte** HTML formatado, **tela cheia**, **visualizar** com o layout do seu site (computador / tablet / celular), **imprimir**.
-- **Barra de status:** caminho do cursor, palavras, caracteres, tempo de leitura; **limites** de caracteres/palavras.
-- Desfazer/refazer, atalhos de teclado, tema claro/escuro, modo somente leitura.
-- **Segurança:** o HTML é limpo no navegador **e no servidor** (`dtext_sanitize()` em PHP): sem scripts, eventos `on*`,
-  `javascript:`, iframes de fora do YouTube, etc.
+Todos os recursos abaixo podem ser testados no [playground](https://danilotomazz.github.io/dtext/).
+
+### Escrever e formatar
+
+- **Formatação do texto** — negrito, itálico, sublinhado, tachado, sobrescrito (x²), subscrito (H₂O) e código em linha
+  (letra de máquina de escrever, para nomes de arquivos e comandos). Atalhos: `Ctrl+B`, `Ctrl+I`, `Ctrl+U`.
+- **Títulos e parágrafos** — o botão "Tipo" transforma o parágrafo em Título 1 a 6, citação ou bloco de código,
+  mostrando uma prévia de cada estilo.
+- **Fonte, tamanho e espaçamento** — escolha a fonte, aumente ou diminua o texto com A+ / A−, digite um tamanho exato
+  em px e ajuste a altura das linhas.
+- **Maiúsculas/minúsculas** — converte o trecho selecionado para MAIÚSCULAS, minúsculas, Primeira Letra De Cada Palavra ou só a primeira letra da frase.
+- **Cores e marca-texto** — cor do texto, cor de fundo e marca-texto amarelo para destacar números e informações importantes.
+- **Copiar formatação** — copia o estilo de um trecho (cor, tamanho, negrito…) e aplica em outro com um clique,
+  como o "pincel" dos editores de texto.
+- **Limpar formatação** — tira todos os estilos do trecho selecionado, deixando só o texto.
+- **Alinhamento e recuo** — esquerda, centro, direita e justificado; aumentar ou diminuir o recuo dos parágrafos.
+- **Listas** — com marcadores, numeradas (vários estilos: 1, a, i…) e listas de tarefas com caixas de seleção.
+  `Tab` desce um nível, `Shift+Tab` sobe e `Enter` numa linha vazia sai da lista.
+- **Barra flutuante** — ao selecionar um trecho aparece logo acima uma barra pequena com negrito, itálico, sublinhado,
+  tachado, link, código e limpar, sem precisar subir até a barra de ferramentas.
+- **Teclado inteligente** — `Enter` no fim de um título cria um parágrafo normal; `Enter` numa linha vazia sai de listas,
+  citações e caixas; `Shift+Enter` quebra a linha sem criar parágrafo novo; o texto sempre fica organizado em parágrafos.
+
+### Blocos para notícias
+
+- **Citação em destaque** — destaca uma frase da notícia em letras grandes, com aspas decorativas, autor, cor e linhas
+  de acabamento à escolha.
+- **Caixa de destaque** — caixas de informação, aviso, sucesso, perigo ou dica para datas, prazos e orientações.
+  Clique na caixa para trocar o tipo ou o espaçamento interno.
+- **Recolher / expandir** — esconde um conteúdo longo atrás de uma linha clicável, ótimo para editais, regulamentos
+  e perguntas frequentes. O texto da linha também é editável.
+- **Colunas** — divide um trecho em 2 a 6 colunas. No celular elas ficam uma embaixo da outra automaticamente.
+- **Linha horizontal** — separa assuntos dentro da notícia.
+- **Símbolos** — seletor de caracteres especiais (©, →, º, €, ½…) com busca por nome.
+
+### Imagens, mídia e links
+
+- **Imagens** — insira por envio do computador ou por endereço, com legenda e descrição para leitores de tela (alt).
+  Alinhe à esquerda ou à direita com o texto ao redor, ou centralize.
+- **Redimensionar e mover imagens** — clique na imagem e arraste as alças dos cantos para mudar o tamanho (em %, para
+  se adaptar ao celular), ou use o controle deslizante. Arraste a foto para movê-la para outro ponto do texto.
+- **Envio de fotos** — janela de envio no estilo da galeria: arraste várias fotos ou clique para escolher, veja a
+  miniatura com barra de progresso e escreva a descrição de cada uma. Também dá para arrastar fotos direto para o texto
+  ou colar um print de tela. Fotos muito grandes são reduzidas no navegador antes do envio.
+- **Galeria de fotos** — monte uma galeria com nome, capa, ordem e descrição das fotos. Na notícia aparece só a capa com
+  o número de fotos; ao clicar, abre um visualizador com setas, miniaturas e teclado (← → Esc).
+- **Vídeo do YouTube** — cole o link do vídeo (normal, curto `youtu.be`, Shorts ou código de incorporação), com legenda
+  e largura.
+- **Arquivos para baixar** — anexe PDF ou ZIP com nome e descrição; na notícia aparece um cartão com o botão "Baixar".
+- **Links** — selecione o texto e use `Ctrl+K`. Endereços digitados sem `https://` e e-mails são completados sozinhos.
+  Clique num link para abrir, editar ou remover.
+- **Âncoras** — marque um título ou parágrafo com o botão de âncora e crie links que levam o leitor direto até ele,
+  como um sumário ou um "voltar ao topo". No campo de endereço do link, digite `#` para ver as âncoras da notícia.
+
+### Tabelas
+
+- **Inserir tabelas** — escolha o número de linhas e colunas passando o mouse sobre a grade, ou digitando os números.
+- **Editar linhas e colunas** — clique numa célula para inserir linha acima/abaixo, coluna à esquerda/direita, ou
+  excluir linha, coluna ou a tabela inteira. `Tab` passa para a próxima célula (na última, cria uma linha nova).
+- **Selecionar várias células** — arraste o mouse de uma célula a outra (ou clique e use `Shift+clique`).
+  `Delete` esvazia as células selecionadas.
+- **Mesclar e dividir** — com várias células selecionadas, clique em "Mesclar células"; numa célula mesclada,
+  "Dividir célula" desfaz.
+- **Redimensionar colunas** — arraste a borda entre duas colunas para mudar a largura; a borda da direita muda a
+  largura da tabela inteira.
+
+### Produtividade
+
+- **Colar do Word e de sites** — texto do Word chega limpo, mantendo listas, negritos e títulos. De sites, o DText
+  pergunta se você quer manter a formatação, limpar ou colar só o texto. `Ctrl+Shift+V` cola só o texto.
+- **Buscar e substituir** — `Ctrl+F` abre a busca, que destaca todos os resultados, mostra "2 de 5" e ignora acentos
+  ("acao" encontra "Ação"). `Ctrl+H` abre o substituir: troque um a um ou tudo de uma vez.
+- **Desfazer e refazer** — `Ctrl+Z` e `Ctrl+Y` desfazem e refazem a digitação e qualquer comando (mesclar células,
+  inserir galeria, substituir tudo…).
+- **Código-fonte** — veja e edite o HTML formatado, com números de linha (`Ctrl+Shift+U`). Ao voltar para o editor,
+  o código passa pela mesma limpeza de segurança.
+- **Tela cheia** — escreva sem distrações, com o texto numa coluna confortável de leitura (`Ctrl+Shift+F`, `Esc` sai).
+- **Visualizar** — veja a notícia como ficará publicada, no computador, tablet ou celular, com o CSS e a moldura do
+  seu site. Também abre numa nova aba.
+- **Imprimir** — `Ctrl+P` imprime a notícia já arrumada para o papel: recolhidos abertos, galeria em miniaturas,
+  vídeos como imagem com o endereço e o endereço dos links entre parênteses.
+- **Barra de status** — mostra onde está o cursor (ex.: corpo › parágrafo › negrito, com cada parte clicável), número de
+  palavras e caracteres, tempo de leitura e, com texto selecionado, a contagem da seleção.
+- **Limites de tamanho** — o site pode definir um limite de caracteres ou de palavras. O contador avisa quando está
+  perto, impede passar do limite e bloqueia o envio do formulário se o texto passar.
+- **Aparência** — tema claro, escuro ou automático (segue o sistema), modo somente leitura e barra de ferramentas que se
+  adapta à largura da tela (botões que não cabem vão para o menu "…").
+
+### Segurança
+
+- **HTML sempre limpo** — scripts, eventos `on…`, links `javascript:`, estilos perigosos e vídeos que não sejam do
+  YouTube são removidos no navegador e de novo no servidor, com a função PHP `dtext_sanitize()`.
+- **Envios conferidos** — os arquivos PHP de envio conferem o conteúdo real de cada arquivo (não só a extensão),
+  criam nomes novos e regravam as imagens, descartando metadados e código escondido.
 
 Funciona nos navegadores atuais (Chrome, Edge, Firefox, Safari). Não funciona no Internet Explorer.
 
