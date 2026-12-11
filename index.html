@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>DText — editor de texto para notícias</title>
+	<meta name="description" content="DText: editor WYSIWYG em JavaScript puro, sem dependências, com integração PHP. Experimente direto no navegador.">
+	<link rel="stylesheet" href="dist/dtext.css">
+	<style>
+		:root {
+			--ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --soft: #f8fafc;
+			--accent: #4f46e5; --accent-soft: #eef2ff; --radius: 14px;
+		}
+		* { box-sizing: border-box; }
+		html { scroll-behavior: smooth; }
+		body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
+		a { color: var(--accent); }
+		.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+		/* topo */
+		.top { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.85); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+		.top .wrap { display: flex; align-items: center; gap: 18px; height: 58px; }
+		.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; }
+		.brand-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 16px; }
+		.badge { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
+		.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 14px; }
+		.top nav a { color: var(--muted); text-decoration: none; }
+		.top nav a:hover { color: var(--ink); }
+		.gh { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: var(--ink); color: #fff !important; }
+		.gh svg { width: 16px; height: 16px; fill: currentColor; }
+
+		/* abertura + editor */
+		.hero { padding-top: 36px; padding-bottom: 12px; }
+		.hero h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 38px); line-height: 1.15; letter-spacing: -.02em; }
+		.hero p.lead { margin: 0; color: var(--muted); font-size: 17px; max-width: 720px; }
+		.editor-card { margin-top: 20px; border-radius: var(--radius); box-shadow: 0 10px 40px -12px rgba(15,23,42,.18), 0 0 0 1px var(--line); overflow: hidden; background: #fff; }
+		.editor-card .dt-container { border: 0; border-radius: 0; }
+		.editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--soft); font-size: 13px; }
+		.editor-actions .hint { color: var(--muted); margin-right: auto; }
+		.btn { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+		.btn:hover { border-color: #cbd5e1; background: #f1f5f9; }
+		.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+		.btn.primary:hover { background: #4338ca; }
+		.html-out { display: none; margin: 0; padding: 14px; max-height: 320px; overflow: auto; background: #0f172a; color: #e2e8f0; font: 12.5px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+		.html-out.open { display: block; }
+
+		/* seções */
+		section { padding: 56px 0 8px; }
+		section h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.01em; }
+		section > .wrap > p.sub { margin: 0 0 24px; color: var(--muted); max-width: 760px; }
+		.group-title { margin: 34px 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+		.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+		.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+		.card:hover { border-color: #c7d2fe; box-shadow: 0 4px 18px -10px rgba(79,70,229,.4); }
+		.card-head { display: flex; align-items: center; gap: 10px; }
+		.card-icon { width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); display: grid; place-items: center; flex: none; }
+		.card-icon svg { width: 20px; height: 20px; fill: var(--accent); }
+		.card h3 { margin: 0; font-size: 16px; }
+		.card p { margin: 0; color: #334155; font-size: 14.5px; }
+		.card .how { margin-top: 4px; font-size: 13px; color: var(--muted); }
+		.card .try { align-self: flex-start; margin-top: 8px; }
+		kbd { font: 12px ui-monospace, Consolas, monospace; padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--soft); color: var(--ink); }
+
+		/* instalação */
+		.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+		.step { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; background: var(--soft); min-width: 0; }
+		.step h3 { margin: 0 0 6px; font-size: 16px; }
+		.step p { margin: 0 0 10px; font-size: 14.5px; color: #334155; }
+		pre.code { margin: 0; padding: 12px 14px; border-radius: 10px; background: #0f172a; color: #e2e8f0; font: 12.5px/1.6 ui-monospace, Consolas, monospace; overflow: auto; }
+		.note { margin-top: 16px; padding: 12px 16px; border-left: 4px solid #f59e0b; background: #fffbeb; border-radius: 8px; font-size: 14.5px; }
+
+		table.keys { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+		table.keys td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+		table.keys td:first-child { white-space: nowrap; width: 1%; }
+
+		footer { margin-top: 64px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+		footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+		@media (max-width: 700px) {
+			.top nav a:not(.gh) { display: none; }
+			.hero { padding-top: 22px; }
+		}
+	</style>
+</head>
+<body>
+	<header class="top">
+		<div class="wrap">
+			<a class="brand" href="#"><span class="brand-logo">D</span> DText <span class="badge" id="ver">v1.0.0</span></a>
+			<nav>
+				<a href="#recursos">Recursos</a>
+				<a href="#atalhos">Atalhos</a>
+				<a href="#instalar">Instalar</a>
+				<a class="gh" href="https://github.com/danilotomazz/dtext"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+			</nav>
+		</div>
+	</header>
+
+	<main>
+		<div class="hero wrap">
+			<h1>O editor de texto feito para quem escreve notícias</h1>
+			<p class="lead">JavaScript puro, sem dependências, com integração pronta para PHP. Experimente agora: o texto abaixo é editável, e todas as ferramentas da barra funcionam.</p>
+
+			<div class="editor-card">
+				<textarea id="editor" name="conteudo"></textarea>
+				<div class="editor-actions">
+					<span class="hint">Dica: selecione um trecho, clique numa imagem, numa tabela ou num link para ver as opções.</span>
+					<button type="button" class="btn" id="btn-reset">Restaurar exemplo</button>
+					<button type="button" class="btn" id="btn-clear">Começar em branco</button>
+					<button type="button" class="btn" id="btn-theme">Tema escuro</button>
+					<button type="button" class="btn primary" id="btn-html">Ver HTML gerado</button>
+				</div>
+				<pre class="html-out" id="html-out"></pre>
+			</div>
+		</div>
+
+		<section id="recursos">
+			<div class="wrap">
+				<h2>Tudo o que o DText faz</h2>
+				<p class="sub">Cada recurso abaixo pode ser testado no editor acima. Os botões <b>Experimentar</b> colocam um exemplo no editor e levam você até ele.</p>
+
+				<div class="group-title">Escrever e formatar</div>
+				<div class="grid">
+					<div class="card" data-icon="bold"><h3>Formatação do texto</h3>
+						<p>Negrito, itálico, sublinhado, tachado, sobrescrito, subscrito, código em linha, maiúsculas/minúsculas e limpar formatação.</p>
+						<div class="how"><kbd>Ctrl</kbd>+<kbd>B</kbd> · <kbd>Ctrl</kbd>+<kbd>I</kbd> · <kbd>Ctrl</kbd>+<kbd>U</kbd></div></div>
+					<div class="card" data-icon="paragraph"><h3>Títulos e parágrafos</h3>
+						<p>Títulos de 1 a 6, parágrafo, citação e código. O botão “Tipo” mostra uma prévia de cada estilo.</p></div>
+					<div class="card" data-icon="font"><h3>Fonte, tamanho e espaçamento</h3>
+						<p>Escolha a fonte, aumente ou diminua o texto (A+ / A−), digite um tamanho exato em px e ajuste a altura das linhas.</p></div>
+					<div class="card" data-icon="forecolor"><h3>Cores e marca-texto</h3>
+						<p>Cor do texto, cor de fundo e marca-texto amarelo para destacar números e informações importantes.</p></div>
+					<div class="card" data-icon="copyformat"><h3>Copiar formatação</h3>
+						<p>Copie o estilo de um trecho (cor, tamanho, negrito…) e aplique em outro com um clique, como o “pincel” dos editores de texto.</p></div>
+					<div class="card" data-icon="justify"><h3>Alinhamento e recuo</h3>
+						<p>Esquerda, centro, direita e justificado, além de aumentar ou diminuir o recuo dos parágrafos.</p></div>
+					<div class="card" data-icon="ul"><h3>Listas</h3>
+						<p>Com marcadores, numeradas (vários estilos) e listas de tarefas com caixas de seleção, em vários níveis.</p>
+						<div class="how"><kbd>Tab</kbd> desce um nível · <kbd>Shift</kbd>+<kbd>Tab</kbd> sobe · <kbd>Enter</kbd> numa linha vazia sai da lista</div>
+						<button type="button" class="btn try" data-try="listas">Experimentar</button></div>
+					<div class="card" data-icon="bold"><h3>Barra flutuante</h3>
+						<p>Ao selecionar um trecho aparece logo acima uma barra pequena com negrito, itálico, link, código e limpar — sem precisar subir até a barra de ferramentas.</p></div>
+				</div>
+
+				<div class="group-title">Blocos para notícias</div>
+				<div class="grid">
+					<div class="card" data-icon="pullquote"><h3>Citação em destaque</h3>
+						<p>Destaca uma frase da notícia em letras grandes, com cor e linhas de acabamento à escolha.</p></div>
+					<div class="card" data-icon="callout"><h3>Caixa de destaque</h3>
+						<p>Caixas de informação, aviso, sucesso ou alerta para datas, prazos e orientações. Clique na caixa para trocar o tipo ou o espaçamento.</p>
+						<button type="button" class="btn try" data-try="callout">Experimentar</button></div>
+					<div class="card" data-icon="collapse"><h3>Recolher / expandir</h3>
+						<p>Esconde um conteúdo longo atrás de uma linha clicável — ótimo para editais, regulamentos e perguntas frequentes.</p>
+						<button type="button" class="btn try" data-try="collapse">Experimentar</button></div>
+					<div class="card" data-icon="columns"><h3>Colunas</h3>
+						<p>Divida um trecho em 2 a 6 colunas. No celular elas ficam uma embaixo da outra automaticamente.</p></div>
+					<div class="card" data-icon="hr"><h3>Linha e símbolos</h3>
+						<p>Linha horizontal para separar assuntos e um seletor de símbolos com busca (©, →, º, €…).</p></div>
+				</div>
+
+				<div class="group-title">Imagens, mídia e links</div>
+				<div class="grid">
+					<div class="card" data-icon="image"><h3>Imagens</h3>
+						<p>Insira por envio ou endereço, com legenda e descrição (alt). Alinhe à esquerda ou à direita com o texto ao redor.</p>
+						<div class="how">Clique na imagem: arraste as <b>alças dos cantos</b> para mudar o tamanho, ou arraste a foto para outro ponto do texto.</div></div>
+					<div class="card" data-icon="upload"><h3>Envio de fotos</h3>
+						<p>Arraste fotos do computador para a janela de envio ou direto para o texto, ou cole um print. Há barra de progresso, e fotos grandes são reduzidas antes de enviar.</p>
+						<div class="how">Nesta página o envio é simulado: a foto fica só no seu navegador.</div></div>
+					<div class="card" data-icon="gallery"><h3>Galeria de fotos</h3>
+						<p>Monte uma galeria com capa, ordem e descrição das fotos. Na notícia aparece só a capa; ao clicar, abre um visualizador com setas e miniaturas.</p></div>
+					<div class="card" data-icon="video"><h3>Vídeo do YouTube</h3>
+						<p>Cole o link do vídeo (normal, curto, Shorts ou código de incorporação), com legenda e largura.</p></div>
+					<div class="card" data-icon="file"><h3>Arquivos para baixar</h3>
+						<p>Anexe PDF ou ZIP com nome e descrição; na notícia aparece um cartão com o botão “Baixar”.</p></div>
+					<div class="card" data-icon="link"><h3>Links</h3>
+						<p>Selecione o texto e use <kbd>Ctrl</kbd>+<kbd>K</kbd>. Endereços sem “https://” e e-mails são completados sozinhos. Clique num link para editar ou remover.</p></div>
+					<div class="card" data-icon="anchor"><h3>Âncoras</h3>
+						<p>Marque um título com o botão de âncora e crie links que levam o leitor direto até ele, como um sumário. No exemplo, o link “Voltar ao início” no final usa uma âncora.</p>
+						<div class="how">No campo de endereço do link, digite <kbd>#</kbd> para ver as âncoras da notícia.</div></div>
+				</div>
+
+				<div class="group-title">Tabelas</div>
+				<div class="grid">
+					<div class="card" data-icon="table"><h3>Inserir e editar tabelas</h3>
+						<p>Escolha linhas e colunas passando o mouse na grade. Clique numa célula para inserir ou excluir linhas e colunas; <kbd>Tab</kbd> passa para a próxima célula.</p>
+						<button type="button" class="btn try" data-try="tabela">Experimentar</button></div>
+					<div class="card" data-icon="table"><h3>Mesclar, dividir e redimensionar</h3>
+						<p>Arraste o mouse sobre várias células para selecioná-las e clique em <b>Mesclar células</b>. Arraste a borda entre duas colunas para mudar a largura.</p></div>
+				</div>
+
+				<div class="group-title">Produtividade</div>
+				<div class="grid">
+					<div class="card" data-icon="paste"><h3>Colar do Word e de sites</h3>
+						<p>Texto do Word chega limpo, com listas e negritos preservados. De sites, o DText pergunta se você quer manter a formatação, limpar ou colar só o texto.</p>
+						<div class="how"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> cola só o texto</div></div>
+					<div class="card" data-icon="search"><h3>Buscar e substituir</h3>
+						<p>Destaca todos os resultados, mostra “2 de 5” e ignora acentos (“acao” encontra “Ação”). Substitua um a um ou tudo de uma vez.</p>
+						<div class="how"><kbd>Ctrl</kbd>+<kbd>F</kbd> busca · <kbd>Ctrl</kbd>+<kbd>H</kbd> substitui</div>
+						<button type="button" class="btn try" data-try="busca">Experimentar</button></div>
+					<div class="card" data-icon="undo"><h3>Desfazer e refazer</h3>
+						<p>Desfaz digitação e qualquer comando — mesclar células, inserir galeria, substituir tudo.</p>
+						<div class="how"><kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Y</kbd></div></div>
+					<div class="card" data-icon="source"><h3>Código-fonte</h3>
+						<p>Veja e edite o HTML formatado, com números de linha. Ao voltar, o código passa pela mesma limpeza de segurança.</p>
+						<div class="how"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd></div></div>
+					<div class="card" data-icon="fullsize"><h3>Tela cheia</h3>
+						<p>Escreva sem distrações, com o texto numa coluna confortável de leitura.</p>
+						<div class="how"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> · <kbd>Esc</kbd> sai</div></div>
+					<div class="card" data-icon="preview"><h3>Visualizar e imprimir</h3>
+						<p>Veja a notícia como ficará publicada, no computador, tablet ou celular, com o layout do seu site. A impressão abre os recolhidos e mostra o endereço dos links.</p>
+						<div class="how"><kbd>Ctrl</kbd>+<kbd>P</kbd> imprime</div></div>
+					<div class="card" data-icon="selectall"><h3>Contadores e limites</h3>
+						<p>A barra de baixo mostra palavras, caracteres, tempo de leitura e onde está o cursor. O site pode definir um limite de caracteres ou palavras.</p></div>
+				</div>
+
+				<div class="group-title">Segurança</div>
+				<div class="grid">
+					<div class="card" data-icon="eraser"><h3>HTML sempre limpo</h3>
+						<p>Scripts, eventos <code>on…</code>, links <code>javascript:</code> e vídeos fora do YouTube são removidos — no navegador e de novo no servidor, com a função PHP <code>dtext_sanitize()</code>.</p></div>
+					<div class="card" data-icon="upload"><h3>Envios conferidos</h3>
+						<p>Os arquivos PHP de envio conferem o conteúdo real de cada arquivo, criam nomes novos e regravam as imagens, descartando metadados e código escondido.</p></div>
+				</div>
+			</div>
+		</section>
+
+		<section id="atalhos">
+			<div class="wrap">
+				<h2>Atalhos de teclado</h2>
+				<p class="sub">No Mac, use <kbd>⌘</kbd> no lugar de <kbd>Ctrl</kbd>.</p>
+				<table class="keys">
+					<tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd> / <kbd>I</kbd> / <kbd>U</kbd></td><td>Negrito / itálico / sublinhado</td></tr>
+					<tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Inserir link</td></tr>
+					<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Desfazer / refazer</td></tr>
+					<tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>H</kbd></td><td>Buscar / substituir</td></tr>
+					<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></td><td>Colar só o texto</td></tr>
+					<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd></td><td>Código-fonte</td></tr>
+					<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></td><td>Tela cheia</td></tr>
+					<tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Imprimir</td></tr>
+					<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Nível da lista; próxima/anterior célula da tabela</td></tr>
+					<tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Quebra de linha dentro do mesmo parágrafo</td></tr>
+				</table>
+			</div>
+		</section>
+
+		<section id="instalar">
+			<div class="wrap">
+				<h2>Como instalar</h2>
+				<p class="sub">Não é preciso compilar nada: dois arquivos e uma linha de JavaScript.</p>
+				<div class="steps">
+					<div class="step">
+						<h3>1. Pela CDN (mais rápido)</h3>
+						<p>Cole no <code>&lt;head&gt;</code> da página:</p>
+<pre class="code">&lt;link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/gh/danilotomazz/dtext@v1.0.0/dist/dtext.css"&gt;
+&lt;script
+  src="https://cdn.jsdelivr.net/gh/danilotomazz/dtext@v1.0.0/dist/dtext.js"&gt;&lt;/script&gt;</pre>
+					</div>
+					<div class="step">
+						<h3>2. Transformar o textarea em editor</h3>
+						<p>O textarea continua sendo enviado pelo formulário com o HTML.</p>
+<pre class="code">&lt;textarea id="conteudo" name="conteudo"&gt;&lt;/textarea&gt;
+&lt;script&gt;
+  DText.make('#conteudo', {
+    language: 'pt_br',
+    minHeight: 400
+  });
+&lt;/script&gt;</pre>
+					</div>
+					<div class="step">
+						<h3>3. No PHP (CMS)</h3>
+						<p>Baixe o projeto e use os helpers da pasta <code>php/</code>:</p>
+<pre class="code">require 'dtext/php/dtext.php';
+echo dtext_assets('/dtext');
+echo dtext_init('#conteudo',
+  ['language' =&gt; 'pt_br']);
+
+// ao salvar (obrigatório):
+$html = dtext_sanitize($_POST['conteudo']);</pre>
+					</div>
+				</div>
+				<div class="note"><b>Envio de imagens e arquivos:</b> use <code>php/upload-imagem.php</code> e <code>php/upload-arquivo.php</code> (opções <code>imageUploadUrl</code> e <code>fileUploadUrl</code>). Antes de publicar, ative neles a autenticação do seu CMS. Todos os detalhes estão no <a href="https://github.com/danilotomazz/dtext#readme">README</a>.</div>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<div class="wrap">
+			<span>DText — idealizado por <b>Danilo Tomaz</b>, construído com base em pesquisas na internet.</span>
+			<span>Licença MIT · <a href="https://github.com/danilotomazz/dtext">github.com/danilotomazz/dtext</a></span>
+		</div>
+	</footer>
+
+	<script src="dist/dtext.js"></script>
+	<script src="examples/fake-uploader.js"></script>
+	<script src="examples/site-preview.js"></script>
+	<script>
+	(function () {
+		'use strict';
+
+		var DEMO = '<h2>Prefeitura anuncia novo plano de mobilidade</h2>' +
+				'<p><em>Por Redação · 10/12/2026</em></p>' +
+				'<p>A prefeitura apresentou nesta quarta-feira o novo plano de mobilidade urbana, que prevê 40 km de ciclovias, corredores exclusivos de ônibus e a revisão das linhas noturnas. O projeto será discutido em audiências públicas antes de seguir para a Câmara.</p>' +
+				'<blockquote class="dt-pullquote" data-lines="4" data-color="#c0392b"><p>A cidade precisa voltar a ser pensada para as pessoas, e não apenas para os carros. Este plano é o primeiro passo de uma mudança que vai levar anos, mas que começa agora.</p><p class="dt-pullquote-author">— Secretária de Mobilidade</p></blockquote>' +
+				'<div class="dt-callout dt-callout-info" data-callout="info" style="background:#e7f1ff;border-left:4px solid #2563eb;color:#1e3a5f;padding:12px 16px;margin:0 0 1em;border-radius:6px;"><p><strong>Audiências públicas:</strong> de 15 a 19 de dezembro, às 19h, no auditório da prefeitura. A participação é aberta e gratuita.</p></div>' +
+				'<div class="dt-columns" data-columns="2" style="display:flex;flex-wrap:wrap;gap:1.5em;margin:0 0 1em;">' +
+				'<div class="dt-col" style="flex:1 1 14em;min-width:0;"><h3>O que muda</h3><ul><li>40 km de ciclovias</li><li>Corredores de ônibus</li><li>Linhas noturnas revistas</li></ul></div>' +
+				'<div class="dt-col" style="flex:1 1 14em;min-width:0;"><h3>Prazos</h3><p>As primeiras obras começam em março; a conclusão está prevista para 2028.</p></div></div>' +
+				'<p>Próximos passos do projeto:</p>' +
+				'<ul class="dt-todo" style="list-style:none;padding-left:0.2em"><li class="dt-todo-item" data-checked="true" style="text-decoration:line-through;color:#6b7280"><input type="checkbox" class="dt-todo-check" checked disabled style="margin:0 0.5em 0 0;vertical-align:middle;">Apresentação do plano</li>' +
+				'<li class="dt-todo-item" data-checked="false"><input type="checkbox" class="dt-todo-check" disabled style="margin:0 0.5em 0 0;vertical-align:middle;">Audiências públicas</li>' +
+				'<li class="dt-todo-item" data-checked="false"><input type="checkbox" class="dt-todo-check" disabled style="margin:0 0.5em 0 0;vertical-align:middle;">Votação na Câmara</li></ul>' +
+				'<p>Segundo a secretaria, o investimento total é de <mark style="background-color:#fff59d">R$ 1,2 bilhão</mark>, com recursos próprios e financiamento federal.</p>' +
+				'<figure class="dt-image" data-align="right" style="float:right;margin:0.3em 0 1em 1.2em;width:40%;max-width:100%;"><img src="https://picsum.photos/id/57/1200/800" alt="Litoral" style="display:block;width:100%;height:auto;"><figcaption style="margin:0.4em 0 0;font-size:0.85em;line-height:1.4;color:#6b7280;text-align:center;">Orla será a primeira a receber ciclovia</figcaption></figure>' +
+				'<p>O plano também prevê a requalificação da orla, com calçadas mais largas, novos pontos de ônibus e iluminação. As obras na orla devem durar oito meses e serão feitas em etapas para não interromper o trânsito.</p>' +
+				'<div class="dt-gallery" data-title="Como ficará a cidade"><p class="dt-gallery-title">Como ficará a cidade</p><a class="dt-gallery-cover" href="https://picsum.photos/id/58/1200/800"><img src="https://picsum.photos/id/58/1200/800" alt="Cidade"></a><div class="dt-gallery-grid">' +
+				[58, 59, 76, 84, 96, 101].map(function (id) { return '<a class="dt-gallery-item" href="https://picsum.photos/id/' + id + '/1200/800"><img src="https://picsum.photos/id/' + id + '/300/300" alt="Foto ' + id + '"></a>'; }).join('') + '</div></div>';
+		DEMO = DEMO.replace('<h2>', '<h2 id="inicio">') + '<p><a href="#inicio">↑ Voltar ao início da notícia</a></p>';
+
+		var EXAMPLES = {
+			listas: '<h2>Listas</h2><p>Com marcadores (Tab cria um subnível):</p><ul><li>Primeiro item</li><li>Segundo item<ul><li>Subitem</li></ul></li></ul>' +
+				'<p>Numerada:</p><ol><li>Inscrição</li><li>Análise</li><li>Resultado</li></ol>' +
+				'<p>De tarefas (clique na caixa):</p><ul class="dt-todo" style="list-style:none;padding-left:0.2em"><li class="dt-todo-item" data-checked="false"><input type="checkbox" class="dt-todo-check" disabled style="margin:0 0.5em 0 0;vertical-align:middle;">Revisar o texto</li><li class="dt-todo-item" data-checked="false"><input type="checkbox" class="dt-todo-check" disabled style="margin:0 0.5em 0 0;vertical-align:middle;">Escolher as fotos</li></ul>',
+			callout: '<h2>Caixas de destaque</h2><p>Clique numa caixa para trocar o tipo ou o espaçamento.</p>' +
+				'<div class="dt-callout dt-callout-info" data-callout="info" style="background:#e7f1ff;border-left:4px solid #2563eb;color:#1e3a5f;padding:12px 16px;margin:0 0 1em;border-radius:6px;"><p><strong>Informação:</strong> as inscrições vão até 20 de dezembro.</p></div>' +
+				'<div class="dt-callout dt-callout-warning" data-callout="warning" style="background:#fff7e0;border-left:4px solid #d97706;color:#5c3d00;padding:12px 16px;margin:0 0 1em;border-radius:6px;"><p><strong>Atenção:</strong> leve um documento com foto.</p></div>' +
+				'<p>Para criar uma: selecione parágrafos e use o botão de caixa de destaque.</p>',
+			collapse: '<h2>Perguntas frequentes</h2><p>Clique na seta para abrir e fechar; o título da linha também é editável.</p>' +
+				'<details class="dt-collapse" open><summary>Quem pode se inscrever?</summary><div class="dt-collapse-body"><p>Qualquer pessoa maior de 16 anos.</p></div></details>' +
+				'<details class="dt-collapse"><summary>Quanto custa?</summary><div class="dt-collapse-body"><p>A inscrição é gratuita.</p></div></details><p></p>',
+			tabela: '<h2>Tabela</h2><p>Arraste o mouse de “Caneta” até “10” e clique em <b>Mesclar células</b>. Arraste a borda entre as colunas para mudar a largura.</p>' +
+				'<table><thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th></tr></thead><tbody><tr><td>Caneta</td><td>10</td><td>R$ 2,50</td></tr><tr><td>Caderno</td><td>5</td><td>R$ 15,00</td></tr><tr><td>Lápis</td><td>20</td><td>R$ 1,00</td></tr></tbody></table><p></p>',
+			busca: '<h2>Buscar e substituir</h2><p>A Ação Social abriu o edital. O edital vale para a acao de dezembro; leia o Edital completo.</p><p>Pressione Ctrl+H, busque “edital” e substitua por “aviso”.</p>'
+		};
+
+		var editor = window.editor = DText.make('#editor', {
+			language: 'pt_br',
+			minHeight: 420,
+			maxHeight: 640,
+			autofocus: true,
+			preview: window.DTextSitePreview,
+			imageUpload: window.DTextFakeImageUpload,
+			fileUpload: window.DTextFakeFileUpload
+		});
+		editor.value = DEMO;
+		document.getElementById('ver').textContent = 'v' + DText.version;
+
+		var out = document.getElementById('html-out');
+		var showHtml = function () {
+			if (out.classList.contains('open')) {
+				out.textContent = editor.value;
+			}
+		};
+		editor.events.on('change', showHtml);
+
+		document.getElementById('btn-html').addEventListener('click', function () {
+			out.classList.toggle('open');
+			this.textContent = out.classList.contains('open') ? 'Esconder HTML' : 'Ver HTML gerado';
+			showHtml();
+		});
+		document.getElementById('btn-reset').addEventListener('click', function () {
+			editor.value = DEMO;
+			editor.focus();
+		});
+		document.getElementById('btn-clear').addEventListener('click', function () {
+			editor.value = '';
+			editor.focus();
+		});
+		var dark = false;
+		document.getElementById('btn-theme').addEventListener('click', function () {
+			dark = !dark;
+			editor.container.classList.toggle('dt-theme-dark', dark);
+			this.textContent = dark ? 'Tema claro' : 'Tema escuro';
+		});
+
+		// ícones dos cartões: os mesmos da barra do editor
+		Array.prototype.forEach.call(document.querySelectorAll('.card[data-icon]'), function (card) {
+			var h = card.querySelector('h3');
+			var head = document.createElement('div');
+			head.className = 'card-head';
+			var ic = document.createElement('span');
+			ic.className = 'card-icon';
+			var svg = DText.icons.element(card.getAttribute('data-icon'), document);
+			if (svg) {
+				ic.appendChild(svg);
+			}
+			card.insertBefore(head, h);
+			head.appendChild(ic);
+			head.appendChild(h);
+		});
+
+		// "Experimentar": troca o conteúdo do editor e sobe até ele
+		Array.prototype.forEach.call(document.querySelectorAll('[data-try]'), function (b) {
+			b.addEventListener('click', function () {
+				editor.value = EXAMPLES[b.getAttribute('data-try')];
+				document.querySelector('.editor-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				setTimeout(function () {
+					editor.focus();
+				}, 400);
+			});
+		});
+	})();
+	</script>
+</body>
+</html>
