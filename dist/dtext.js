@@ -1,9 +1,8 @@
-/*! DText v1.0.0 | idealizado por Danilo Tomaz | MIT | gerado em 2026-12-11 11:50 */
+/*! DText v1.0.0 | idealizado por Danilo Tomaz | MIT | gerado em 2026-12-11 12:19 */
 /* ---- core/dtext.js ---- */
 /*!
  * DText — editor WYSIWYG em HTML, CSS e JavaScript puro.
- * Idealização e conceito: Danilo Tomaz. Ideias reunidas a partir de pesquisas na internet sobre editores
- * WYSIWYG e das necessidades da redação de notícias.
+ * Idealizado por Danilo Tomaz. Licença MIT.
  * Namespace global. Deve ser o primeiro arquivo carregado.
  */
 (function (window) {
@@ -13740,7 +13739,7 @@
  *   A troca entra no histórico: Ctrl+Z desfaz a edição feita no código.
  * - Na barra, só ficam ativos os botões de allowCommandsInSource (código-fonte, tela cheia, visualizar, imprimir).
  *
- * Ideias reunidas em pesquisas na internet sobre editores de notícias, organizadas por Danilo Tomaz.
+ * Idealizado por Danilo Tomaz. Licença MIT.
  */
 (function (DText) {
 	'use strict';
@@ -14356,7 +14355,7 @@
 				box.innerHTML = '<div class="dt-about-logo">D</div>' +
 					'<div class="dt-about-name">DText <span>v' + DText.version + '</span></div>' +
 					'<p>' + editor.i18n('WYSIWYG editor in pure HTML, CSS and JavaScript, made for writing news.') + '</p>' +
-					'<p>' + editor.i18n('Conceived by %s, from research on the internet.', '<b>' + (DText.author || 'Danilo Tomaz') + '</b>') + '</p>' +
+					'<p>' + editor.i18n('Conceived by %s. MIT License.', '<b>' + (DText.author || 'Danilo Tomaz') + '</b>') + '</p>' +
 					'<p class="dt-about-keys">' + editor.i18n('Shortcuts') + ': Ctrl+B/I/U · Ctrl+K link · Ctrl+Z/Y · Ctrl+Shift+V ' + editor.i18n('plain text') +
 					' · Ctrl+Shift+U ' + editor.i18n('source') + ' · Ctrl+Shift+F ' + editor.i18n('full size') + ' · Ctrl+P ' + editor.i18n('print') + '</p>';
 				editor.dialog({ title: 'About DText', content: box, width: 420, buttons: [{ text: 'Close', variant: 'primary', value: true }] });
@@ -16127,7 +16126,7 @@ DText.i18n.add('pt_br', {
 	'Element path': 'Caminho do elemento',
 	'About DText': 'Sobre o DText',
 	'WYSIWYG editor in pure HTML, CSS and JavaScript, made for writing news.': 'Editor WYSIWYG em HTML, CSS e JavaScript puros, feito para escrever notícias.',
-	'Conceived by %s, from research on the internet.': 'Idealizado por %s, a partir de pesquisas na internet.',
+	'Conceived by %s. MIT License.': 'Idealizado por %s. Licença MIT.',
 	'Shortcuts': 'Atalhos',
 	'plain text': 'só texto',
 	'source': 'código-fonte',

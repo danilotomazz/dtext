@@ -3,7 +3,7 @@
 Editor de texto **WYSIWYG** para notícias, escrito em **JavaScript puro** (sem jQuery, sem frameworks, sem dependências),
 com integração pronta para **PHP 7.4+**. Interface em português (e inglês), pensado para quem escreve notícias num CMS.
 
-> Idealizado por **Danilo Tomaz**, construído com base em pesquisas na internet. Licença MIT.
+> Idealizado por **Danilo Tomaz**. Licença MIT.
 
 ## Recursos
 

@@ -189,7 +189,7 @@
 				box.innerHTML = '<div class="dt-about-logo">D</div>' +
 					'<div class="dt-about-name">DText <span>v' + DText.version + '</span></div>' +
 					'<p>' + editor.i18n('WYSIWYG editor in pure HTML, CSS and JavaScript, made for writing news.') + '</p>' +
-					'<p>' + editor.i18n('Conceived by %s, from research on the internet.', '<b>' + (DText.author || 'Danilo Tomaz') + '</b>') + '</p>' +
+					'<p>' + editor.i18n('Conceived by %s. MIT License.', '<b>' + (DText.author || 'Danilo Tomaz') + '</b>') + '</p>' +
 					'<p class="dt-about-keys">' + editor.i18n('Shortcuts') + ': Ctrl+B/I/U · Ctrl+K link · Ctrl+Z/Y · Ctrl+Shift+V ' + editor.i18n('plain text') +
 					' · Ctrl+Shift+U ' + editor.i18n('source') + ' · Ctrl+Shift+F ' + editor.i18n('full size') + ' · Ctrl+P ' + editor.i18n('print') + '</p>';
 				editor.dialog({ title: 'About DText', content: box, width: 420, buttons: [{ text: 'Close', variant: 'primary', value: true }] });

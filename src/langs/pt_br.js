@@ -309,7 +309,7 @@ DText.i18n.add('pt_br', {
 	'Element path': 'Caminho do elemento',
 	'About DText': 'Sobre o DText',
 	'WYSIWYG editor in pure HTML, CSS and JavaScript, made for writing news.': 'Editor WYSIWYG em HTML, CSS e JavaScript puros, feito para escrever notícias.',
-	'Conceived by %s, from research on the internet.': 'Idealizado por %s, a partir de pesquisas na internet.',
+	'Conceived by %s. MIT License.': 'Idealizado por %s. Licença MIT.',
 	'Shortcuts': 'Atalhos',
 	'plain text': 'só texto',
 	'source': 'código-fonte',

@@ -26,7 +26,7 @@
  * Por que não HTML Purifier: ele remove data-*, display:flex, object-fit, <details>/<summary>, <figure> e outros recursos
  * usados pelos blocos do editor. Pode ser usado como camada extra, desde que configurado para aceitar esses recursos.
  *
- * Ideias reunidas em pesquisas na internet (OWASP, DOMPurify), organizadas por Danilo Tomaz.
+ * Idealizado por Danilo Tomaz. Licença MIT.
  */
 
 if (!function_exists('dtext_sanitize')) {

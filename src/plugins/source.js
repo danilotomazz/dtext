@@ -13,7 +13,7 @@
  *   A troca entra no histórico: Ctrl+Z desfaz a edição feita no código.
  * - Na barra, só ficam ativos os botões de allowCommandsInSource (código-fonte, tela cheia, visualizar, imprimir).
  *
- * Ideias reunidas em pesquisas na internet sobre editores de notícias, organizadas por Danilo Tomaz.
+ * Idealizado por Danilo Tomaz. Licença MIT.
  */
 (function (DText) {
 	'use strict';
