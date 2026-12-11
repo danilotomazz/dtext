@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>DText — Playground</title>
+	<script>
+		// ?build=dist carrega dist/ (gere antes com .\build.ps1); padrão: arquivos de src/
+		(function () {
+			var dist = /[?&]build=dist\b/.test(location.search);
+			window.PG_BUILD = dist ? 'dist' : 'src';
+			if (dist) {
+				var v = '?v=' + Date.now();
+				document.write('<link rel="stylesheet" href="../dist/dtext.css' + v + '"><script src="../dist/dtext.js' + v + '"><\/script>');
+			} else {
+				document.write('<script src="dev-loader.js" data-base="../src/"><\/script>');
+			}
+		})();
+	</script>
+	<style>
+		:root {
+			--pg-bg: #f6f7f9; --pg-card: #fff; --pg-line: #e6e8ec; --pg-line-2: #d5d9e0;
+			--pg-text: #111827; --pg-muted: #6b7280; --pg-faint: #9ca3af;
+			--pg-accent: #4f46e5; --pg-accent-soft: #eef2ff; --pg-ok: #16a34a;
+			--pg-radius: 12px; --pg-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .06);
+			--pg-code-bg: #0f172a; --pg-code-text: #e2e8f0;
+		}
+		* { box-sizing: border-box; }
+		html { scroll-behavior: smooth; }
+		body { margin: 0; font: 14px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--pg-bg); color: var(--pg-text); -webkit-font-smoothing: antialiased; }
+
+		/* controles do playground com especificidade zero (não afetam os botões do editor) */
+		:where(button, select, input[type=text], input[type=number]) { font: inherit; color: inherit; padding: 6px 11px; border: 1px solid var(--pg-line-2); border-radius: 8px; background: #fff; transition: background .15s, border-color .15s, box-shadow .15s; }
+		:where(button) { cursor: pointer; }
+		:where(button):hover { background: #f3f4f6; }
+		:where(select, input[type=text], input[type=number]):focus { outline: none; border-color: var(--pg-accent); box-shadow: 0 0 0 3px var(--pg-accent-soft); }
+		:where(button).on { background: var(--pg-accent-soft); border-color: #c7d2fe; color: #3730a3; }
+		:where(button).primary { background: var(--pg-accent); border-color: var(--pg-accent); color: #fff; }
+		:where(button).primary:hover { background: #4338ca; }
+
+		/* topo */
+		.pg-top { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .85); backdrop-filter: saturate(180%) blur(10px); border-bottom: 1px solid var(--pg-line); }
+		.pg-top-in { max-width: 1180px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+		.pg-logo { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px; background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 2px 6px rgba(99, 102, 241, .35); }
+		.pg-brand { display: flex; align-items: baseline; gap: 8px; }
+		.pg-brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+		.pg-brand span { color: var(--pg-muted); font-size: 14px; }
+		.tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #f3f4f6; color: var(--pg-muted); border: 1px solid var(--pg-line); }
+		.spacer { flex: 1; }
+		.pg-top a { color: var(--pg-muted); font-size: 13px; text-decoration: none; padding: 5px 10px; border-radius: 8px; }
+		.pg-top a:hover { color: var(--pg-text); background: #f3f4f6; }
+
+		/* coluna única */
+		.pg-wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+		.pg-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+		.pg-label { font-size: 12px; font-weight: 600; color: var(--pg-muted); text-transform: uppercase; letter-spacing: .06em; }
+		#pg-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+		#pg-presets button { border-radius: 999px; padding: 5px 12px; font-size: 13px; background: var(--pg-card); }
+		#pg-presets button:hover { border-color: var(--pg-accent); color: var(--pg-accent); background: var(--pg-card); }
+
+		.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--pg-muted); cursor: pointer; user-select: none; }
+		.switch input { appearance: none; width: 32px; height: 18px; margin: 0; border-radius: 999px; background: var(--pg-line-2); position: relative; cursor: pointer; transition: background .2s; }
+		.switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .2s; }
+		.switch input:checked { background: var(--pg-accent); }
+		.switch input:checked::after { transform: translateX(14px); }
+
+		/* editor */
+		.pg-editor { border-radius: var(--pg-radius); box-shadow: var(--pg-shadow); }
+		.pg-editor > .dt-container { border-radius: var(--pg-radius); }
+		.pg-cursor { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: -8px; padding: 0 4px; min-height: 24px; }
+		.path span { display: inline-block; padding: 1px 7px; margin: 0 3px 0 0; border-radius: 6px; background: var(--pg-card); border: 1px solid var(--pg-line); font: 11.5px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--pg-muted); }
+		.path span.muted { border: 0; background: none; padding: 0; font-family: inherit; }
+
+		/* cartões */
+		.card { background: var(--pg-card); border: 1px solid var(--pg-line); border-radius: var(--pg-radius); box-shadow: var(--pg-shadow); }
+		.card-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--pg-line); }
+		.card-h h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+		.card-b { padding: 16px 18px; }
+
+		/* abas da saída (segmentadas) */
+		.tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #f3f4f6; flex-wrap: wrap; }
+		.tabs button { border: 0; background: transparent; padding: 5px 12px; border-radius: 8px; font-size: 13px; color: var(--pg-muted); }
+		.tabs button:hover { background: rgba(255, 255, 255, .6); color: var(--pg-text); }
+		.tabs button.on { background: #fff; color: var(--pg-text); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); font-weight: 600; }
+		.tab { display: none; }
+		.tab.on { display: block; }
+		.tool-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+		pre { margin: 0; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Consolas, Monaco, monospace; white-space: pre-wrap; word-break: break-word; background: var(--pg-code-bg); color: var(--pg-code-text); border-radius: 10px; padding: 14px 16px; max-height: 460px; overflow: auto; }
+		pre .muted { color: #64748b; }
+		textarea.code { width: 100%; min-height: 80px; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; border: 1px solid var(--pg-line-2); border-radius: 10px; padding: 10px 12px; resize: vertical; background: #fbfbfc; }
+		textarea.code:focus { outline: none; border-color: var(--pg-accent); box-shadow: 0 0 0 3px var(--pg-accent-soft); }
+		#pg-log div { border-bottom: 1px solid rgba(148, 163, 184, .15); padding: 2px 0; }
+		#pg-log b { color: #a5b4fc; }
+		.err { color: #f87171; }
+		.kbd { font: 11px ui-monospace, Consolas, monospace; padding: 1px 5px; border: 1px solid var(--pg-line-2); border-bottom-width: 2px; border-radius: 4px; background: #fff; }
+
+		/* seções recolhíveis */
+		details.fold { background: var(--pg-card); border: 1px solid var(--pg-line); border-radius: var(--pg-radius); box-shadow: var(--pg-shadow); overflow: hidden; }
+		details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 18px; user-select: none; }
+		details.fold > summary::-webkit-details-marker { display: none; }
+		details.fold > summary:hover { background: #fafafb; }
+		details.fold > summary h2 { margin: 0; font-size: 15px; font-weight: 650; }
+		details.fold > summary .desc { color: var(--pg-muted); font-size: 13px; }
+		details.fold > summary .chev { width: 20px; height: 20px; color: var(--pg-faint); transition: transform .2s; flex: none; }
+		details.fold[open] > summary .chev { transform: rotate(90deg); }
+		details.fold[open] > summary { border-bottom: 1px solid var(--pg-line); }
+		.count { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--pg-accent-soft); color: #3730a3; }
+
+		/* comandos */
+		.cmds { display: flex; flex-wrap: wrap; gap: 6px; }
+		.cmds button { min-width: 34px; padding: 4px 9px; font-size: 12.5px; border-radius: 7px; background: #fafafb; }
+		.cmds button:hover { background: #fff; border-color: var(--pg-accent); }
+		.run-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--pg-line); }
+
+		/* opções */
+		.muted { color: var(--pg-muted); font-size: 12.5px; }
+		label.opt { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: var(--pg-muted); }
+		.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+		.checks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 13px; }
+		.checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+		input[type=checkbox] { accent-color: var(--pg-accent); }
+
+		/* checklist */
+		.phase { border: 1px solid var(--pg-line); border-radius: 10px; margin-bottom: 8px; background: #fff; }
+		.phase summary { cursor: pointer; padding: 9px 12px; display: flex; gap: 8px; align-items: center; }
+		.phase ul { margin: 0; padding: 0 12px 10px 34px; }
+		.phase li { list-style: none; margin: 4px 0; }
+		.phase li label { display: flex; gap: 8px; align-items: flex-start; }
+		.badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+		.badge.ok { background: #dcfce7; color: #166534; }
+		.badge.no { background: #f3f4f6; color: #6b7280; }
+		.badge.part { background: #fef3c7; color: #92400e; }
+
+		.pg-foot { text-align: center; color: var(--pg-faint); font-size: 12px; padding: 8px 0 28px; }
+		@media (max-width: 640px) { .pg-wrap { padding: 14px; } .pg-top-in { padding: 10px 14px; } }
+	</style>
+</head>
+<body>
+	<header class="pg-top">
+		<div class="pg-top-in">
+			<div class="pg-logo">D</div>
+			<div class="pg-brand"><h1>DText</h1><span>Playground</span></div>
+			<span class="tag" id="pg-version"></span>
+			<span class="tag" id="pg-build"></span>
+			<span class="spacer"></span>
+			<a href="#" id="pg-switch-build"></a>
+			<a href="index.html">Exemplo simples</a>
+		</div>
+	</header>
+
+	<main class="pg-wrap">
+		<!-- exemplos -->
+		<div class="pg-bar">
+			<span class="pg-label">Exemplos</span>
+			<div id="pg-presets"></div>
+			<span class="spacer"></span>
+			<label class="switch"><input type="checkbox" id="pg-autosave" checked> Guardar neste navegador</label>
+		</div>
+
+		<!-- editor (fora de .card para o CSS do playground não afetar o conteúdo) -->
+		<div class="pg-editor">
+			<textarea id="pg-content" name="conteudo"></textarea>
+		</div>
+		<!-- o caminho do cursor agora aparece na barra de status do editor (fase 11); a linha fica oculta, o JS continua usando os ids -->
+		<div class="pg-cursor" hidden style="display:none">
+			<div class="path" id="pg-path"><span class="muted">Clique dentro do editor</span></div>
+			<span class="spacer"></span>
+			<div class="muted" id="pg-selinfo"></div>
+		</div>
+
+		<!-- saída -->
+		<section class="card">
+			<div class="card-h">
+				<h2>Saída</h2>
+				<span class="spacer"></span>
+				<div class="tabs" id="pg-tabs">
+					<button data-tab="html" class="on">HTML</button>
+					<button data-tab="post">$_POST</button>
+					<button data-tab="dom">DOM ao vivo</button>
+					<button data-tab="events">Eventos</button>
+					<button data-tab="console">Console</button>
+					<button data-tab="checklist">Checklist</button>
+				</div>
+			</div>
+			<div class="card-b">
+				<div class="tab on" data-tab="html">
+					<div class="tool-row">
+						<button id="pg-copy-html">Copiar HTML</button>
+						<label class="switch"><input type="checkbox" id="pg-pretty" checked> Quebrar linhas por bloco</label>
+					</div>
+					<pre id="pg-html"></pre>
+				</div>
+
+				<div class="tab" data-tab="post">
+					<p class="muted" style="margin-top:0">Valor do <code>&lt;textarea name="conteudo"&gt;</code>: é isso que o PHP recebe no envio.</p>
+					<pre id="pg-post"></pre>
+				</div>
+
+				<div class="tab" data-tab="dom">
+					<p class="muted" style="margin-top:0">HTML bruto da área editável, incluindo elementos temporários (marcadores, espaços invisíveis mostrados como <span class="kbd">⟨ZW⟩</span>).</p>
+					<pre id="pg-dom"></pre>
+				</div>
+
+				<div class="tab" data-tab="events">
+					<div class="tool-row">
+						<button id="pg-log-clear">Limpar</button>
+						<label class="switch"><input type="checkbox" id="pg-log-noisy"> Mostrar teclado/mouse</label>
+						<label class="switch"><input type="checkbox" id="pg-log-pause"> Pausar</label>
+					</div>
+					<pre id="pg-log"></pre>
+				</div>
+
+				<div class="tab" data-tab="console">
+					<p class="muted" style="margin-top:0">Rode código com a variável <code>editor</code>. <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> executa.</p>
+					<textarea class="code" id="pg-js" spellcheck="false">editor.s.isCollapsed()</textarea>
+					<div class="tool-row" style="margin:10px 0">
+						<button class="primary" id="pg-js-run">Executar</button>
+						<select id="pg-js-snippets">
+							<option value="">Exemplos…</option>
+							<option>editor.value</option>
+							<option>editor.value = '&lt;p&gt;Novo &lt;strong&gt;conteúdo&lt;/strong&gt;&lt;/p&gt;'</option>
+							<option>editor.execCommand('formatblock', 'h2')</option>
+							<option>editor.s.commitStyle({ style: { color: 'red' } })</option>
+							<option>editor.s.insertHTML('&lt;em&gt;inserido&lt;/em&gt;')</option>
+							<option>editor.s.getSelectedBlocks().map(b =&gt; b.nodeName)</option>
+							<option>Object.keys(editor.plugins)</option>
+							<option>editor.i18n('Bold')</option>
+							<option>editor.setSize({ height: 400 })</option>
+							<option>editor.alert('Oi')</option>
+							<option>editor.confirm('Continuar?')</option>
+							<option>editor.prompt('Seu nome:', 'Maria')</option>
+							<option>editor.message.success('Salvo')</option>
+							<option>editor.message.error('Falhou', 5000)</option>
+							<option>editor.popup.open(editor.area.querySelector('img') || editor.area.firstElementChild, '&lt;div style="padding:10px"&gt;Popup ancorado no conteúdo&lt;/div&gt;')</option>
+							<option>editor.popup.open(editor.toolbar.getButton('bold').anchor, new DText.ui.ColorPicker(editor, { onChange: c =&gt; { editor.popup.close(); editor.s.commitStyle({ style: { color: c } }, c ? {} : { mode: 'remove' }); } }).el)</option>
+							<option>editor.contextMenu.show(300, 300, [{ text: 'Copy', icon: 'check', exec: () =&gt; editor.message.info('Copiar!') }, '|', { text: 'Delete', disabled: true }])</option>
+							<option>editor.dialog({ title: 'Pull quote', content: DText.ui.form.form(editor, [DText.ui.form.number(editor, { name: 'lines', label: 'Lines', value: 5, min: 2, max: 8 })]).el, buttons: [{ text: 'Cancel' }, { text: 'Ok', value: 1, variant: 'primary' }] }).result</option>
+							<option>editor.statusbar.add('Olá', 'right')</option>
+							<option>editor.execCommand('pullquote', { lines: 3, color: '#c0392b', author: 'Fulano' })</option>
+							<option>[...editor.area.querySelectorAll('.dt-pullquote')].map(q =&gt; { const m = q.querySelector('.dt-pullquote-mark'), t = q.querySelector('.dt-pullquote-text'); return { linhas: q.dataset.lines, alturaAspa: m.getBoundingClientRect().height, linhaTexto: parseFloat(getComputedStyle(t).lineHeight), razao: m.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight) }; })</option>
+							<option>(w =&gt; { w.document.write('&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;title&gt;Sem CSS do DText&lt;/title&gt;&lt;body style="max-width:720px;margin:20px auto;font:16px/1.6 Arial,sans-serif"&gt;' + editor.value); w.document.close(); return 'abrir sem CSS: nova janela'; })(window.open(''))</option>
+							<option>editor.toolbar.hiddenItems.map(i =&gt; i.name)</option>
+						</select>
+					</div>
+					<pre id="pg-js-out"></pre>
+				</div>
+
+				<div class="tab" data-tab="checklist">
+					<p class="muted" style="margin-top:0">Roteiro de testes manuais por fase. As marcações ficam salvas neste navegador. O selo indica se a fase já está carregada.</p>
+					<div id="pg-checklist"></div>
+					<div class="tool-row" style="margin-top:10px"><button id="pg-check-reset">Desmarcar tudo</button></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- comandos (recolhido) -->
+		<details class="fold" id="pg-fold-cmds">
+			<summary>
+				<svg class="chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+				<h2>Comandos registrados</h2>
+				<span class="count" id="pg-cmd-count"></span>
+				<span class="desc">Clique para executar qualquer comando no editor</span>
+			</summary>
+			<div class="card-b">
+				<div class="cmds" id="pg-cmds"></div>
+				<div class="run-row">
+					<input type="text" id="pg-cmd-name" placeholder="comando" style="width:150px">
+					<input type="text" id="pg-cmd-value" placeholder="valor (opcional)" style="width:170px">
+					<button id="pg-cmd-run">execCommand</button>
+					<span class="muted">Os botões aparecem sozinhos conforme novos comandos são registrados.</span>
+				</div>
+			</div>
+		</details>
+
+		<!-- opções (recolhido) -->
+		<details class="fold" id="pg-fold-opts">
+			<summary>
+				<svg class="chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+				<h2>Opções do editor</h2>
+				<span class="desc">Idioma, tema, tamanho, plugins e opções em JSON</span>
+			</summary>
+			<div class="card-b">
+				<div class="opts">
+					<label class="opt">Idioma
+						<select id="o-language"><option value="pt_br">pt_br</option><option value="en">en</option><option value="auto">auto</option></select>
+					</label>
+					<label class="opt">Tema
+						<select id="o-theme"><option value="default">claro</option><option value="dark">escuro</option><option value="auto">auto (sistema)</option></select>
+					</label>
+					<label class="opt">Altura (auto ou px)
+						<input type="text" id="o-height" value="auto">
+					</label>
+					<label class="opt">Altura mínima
+						<input type="number" id="o-minHeight" value="250">
+					</label>
+					<label class="opt">Largura (auto, px, %)
+						<input type="text" id="o-width" value="auto">
+					</label>
+					<label class="opt">Direção
+						<select id="o-direction"><option value="">padrão</option><option value="ltr">ltr</option><option value="rtl">rtl</option></select>
+					</label>
+				</div>
+				<div class="checks">
+					<label><input type="checkbox" id="o-readonly"> Somente leitura</label>
+					<label><input type="checkbox" id="o-disabled"> Desativado</label>
+					<label><input type="checkbox" id="o-toolbar" checked> Toolbar</label>
+					<label><input type="checkbox" id="o-statusbar" checked> Barra de status</label>
+					<label><input type="checkbox" id="o-spellcheck" checked> Corretor ortográfico</label>
+					<label><input type="checkbox" id="o-autofocus"> Autofoco</label>
+				</div>
+				<div style="margin-top:14px">
+					<label class="opt">Desativar plugins (separados por vírgula) — carregados: <span id="pg-plugin-list"></span>
+						<input type="text" id="o-disablePlugins" placeholder="ex.: bold, formatblock">
+					</label>
+				</div>
+				<div style="margin-top:14px">
+					<label class="opt">Opções extras em JSON (mescladas por cima das acima)
+						<textarea class="code" id="o-extra" placeholder='{ "placeholder": "Digite algo" }'></textarea>
+					</label>
+				</div>
+				<div class="tool-row" style="margin-top:12px;margin-bottom:0">
+					<button class="primary" id="pg-apply">Recriar editor</button>
+					<button id="pg-reset-opts">Restaurar opções padrão</button>
+					<span class="muted" id="pg-opts-msg"></span>
+				</div>
+			</div>
+		</details>
+
+		<footer class="pg-foot">DText · idealizado por Danilo Tomaz</footer>
+	</main>
+
+	<script src="fake-uploader.js"></script>
+	<script src="site-preview.js"></script>
+	<script>
+	(function () {
+		'use strict';
+
+		var LS = 'dtext-playground:';
+		var $ = function (id) { return document.getElementById(id); };
+		var store = {
+			get: function (k, d) { try { var v = localStorage.getItem(LS + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+			set: function (k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) {} }
+		};
+
+		/* ------------------------------------------------------------------ */
+		/* Conteúdos de exemplo                                               */
+		/* ------------------------------------------------------------------ */
+		var PRESETS = {
+			'Vazio': '',
+			'Texto simples': '<p>Primeiro parágrafo com algumas palavras para testar seleção parcial.</p><p>Segundo parágrafo, um pouco maior, para testar seleções que atravessam blocos diferentes.</p><p>Terceiro parágrafo.</p>',
+			'Formatação mista': '<h2>Título de exemplo</h2><p>Texto com <strong>negrito</strong>, <em>itálico</em>, <u>sublinhado</u>, <s>tachado</s>, H<sub>2</sub>O e x<sup>2</sup>.</p><p>Um <span style="color: rgb(220, 38, 38);">trecho vermelho</span> e outro <span style="background-color: rgb(254, 240, 138);">com fundo amarelo</span>.</p><blockquote>Uma citação para testar blocos.</blockquote><pre>código   com   espaços</pre><p style="text-align: center;">Parágrafo centralizado</p>',
+			'Listas': '<p>Lista com marcadores:</p><ul><li>Item um</li><li>Item dois<ul><li>Subitem</li></ul></li><li>Item três</li></ul><p>Lista numerada:</p><ol><li>Primeiro</li><li>Segundo</li><li>Terceiro</li></ol>',
+			'Tabela': '<p>Tabela simples:</p><table><thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th></tr></thead><tbody><tr><td>Caneta</td><td>10</td><td>R$ 2,50</td></tr><tr><td colspan="2">Caderno (célula mesclada)</td><td>R$ 15,00</td></tr></tbody></table><p>Texto depois da tabela.</p>',
+			'Mídia e links': '<p>Um <a href="https://example.com" target="_blank">link externo</a> e uma imagem:</p><p><img src="data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27320%27 height=%27160%27%3E%3Crect width=%27100%25%27 height=%27100%25%27 fill=%27%2393c5fd%27/%3E%3Ctext x=%2750%25%27 y=%2755%25%27 font-size=%2724%27 text-anchor=%27middle%27 fill=%27%231e3a8a%27%3EImagem 320x160%3C/text%3E%3C/svg%3E" alt="Exemplo" width="320" height="160"></p><figure><img src="data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27100%27%3E%3Crect width=%27100%25%27 height=%27100%25%27 fill=%27%23fcd34d%27/%3E%3C/svg%3E" alt="Com legenda"><figcaption>Imagem com legenda</figcaption></figure><hr><p>Depois da linha horizontal.</p>',
+			'Notícia': '<h2>Prefeitura anuncia novo plano de mobilidade</h2>' +
+				'<p><em>Por Redação · 10/12/2026</em></p>' +
+				'<p>A prefeitura apresentou nesta quarta-feira o novo plano de mobilidade urbana, que prevê 40 km de ciclovias, corredores exclusivos de ônibus e a revisão das linhas noturnas. O projeto será discutido em audiências públicas antes de seguir para a Câmara.</p>' +
+				'<blockquote class="dt-pullquote" data-lines="4" data-color="#c0392b"><p>A cidade precisa voltar a ser pensada para as pessoas, e não apenas para os carros. Este plano é o primeiro passo de uma mudança que vai levar anos, mas que começa agora.</p><p class="dt-pullquote-author">— Secretária de Mobilidade</p></blockquote>' +
+				'<div class="dt-callout dt-callout-info" data-callout="info" style="background:#e7f1ff;border-left:4px solid #2563eb;color:#1e3a5f;padding:12px 16px;margin:0 0 1em;border-radius:6px;"><p><strong>Audiências públicas:</strong> de 15 a 19 de dezembro, às 19h, no auditório da prefeitura. A participação é aberta e gratuita.</p></div>' +
+				'<div class="dt-columns" data-columns="2" style="display:flex;flex-wrap:wrap;gap:1.5em;margin:0 0 1em;">' +
+				'<div class="dt-col" style="flex:1 1 14em;min-width:0;"><h3>O que muda</h3><ul><li>40 km de ciclovias</li><li>Corredores de ônibus</li><li>Linhas noturnas revistas</li></ul></div>' +
+				'<div class="dt-col" style="flex:1 1 14em;min-width:0;"><h3>Prazos</h3><p>As primeiras obras começam em março; a conclusão está prevista para 2028.</p></div></div>' +
+				'<p>Próximos passos do projeto:</p>' +
+				'<ul class="dt-todo" style="list-style:none;padding-left:0.2em"><li class="dt-todo-item" data-checked="true" style="text-decoration:line-through;color:#6b7280"><input type="checkbox" class="dt-todo-check" checked disabled style="margin:0 0.5em 0 0;vertical-align:middle;">Apresentação do plano</li>' +
+				'<li class="dt-todo-item" data-checked="false"><input type="checkbox" class="dt-todo-check" disabled style="margin:0 0.5em 0 0;vertical-align:middle;">Audiências públicas</li>' +
+				'<li class="dt-todo-item" data-checked="false"><input type="checkbox" class="dt-todo-check" disabled style="margin:0 0.5em 0 0;vertical-align:middle;">Votação na Câmara</li></ul>' +
+				'<p>Segundo a secretaria, o investimento total é de <mark style="background-color:#fff59d">R$ 1,2 bilhão</mark>, com recursos próprios e financiamento federal.</p>' +
+				'<figure class="dt-image" data-align="right" style="float:right;margin:0.3em 0 1em 1.2em;width:40%;max-width:100%;"><img src="https://picsum.photos/id/57/1200/800" alt="Litoral" style="display:block;width:100%;height:auto;"><figcaption style="margin:0.4em 0 0;font-size:0.85em;line-height:1.4;color:#6b7280;text-align:center;">Orla será a primeira a receber ciclovia</figcaption></figure>' +
+				'<p>O plano também prevê a requalificação da orla, com calçadas mais largas, novos pontos de ônibus e iluminação. As obras na orla devem durar oito meses e serão feitas em etapas para não interromper o trânsito.</p>' +
+				'<div class="dt-gallery" data-title="Como ficará a cidade"><p class="dt-gallery-title">Como ficará a cidade</p><a class="dt-gallery-cover" href="https://picsum.photos/id/58/1200/800"><img src="https://picsum.photos/id/58/1200/800" alt="Cidade"></a><div class="dt-gallery-grid">' +
+				[58, 59, 76, 84, 96, 101].map(function (id) { return '<a class="dt-gallery-item" href="https://picsum.photos/id/' + id + '/1200/800"><img src="https://picsum.photos/id/' + id + '/300/300" alt="Foto ' + id + '"></a>'; }).join('') + '</div></div>',
+			'Texto longo': Array.apply(null, Array(30)).map(function (x, i) {
+				return '<p>Parágrafo ' + (i + 1) + '. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>';
+			}).join(''),
+			'HTML perigoso (XSS)': '<p>Este conteúdo testa a limpeza (fase 6).</p><p><img src="x" onerror="console.warn(\'XSS onerror executou!\')" alt="xss"></p><p><a href="javascript:alert(1)">link javascript:</a></p><script>console.warn("script executou")<\/script>'
+		};
+
+		/* ------------------------------------------------------------------ */
+		/* Checklist por fase                                                  */
+		/* ------------------------------------------------------------------ */
+		var has = function (cmd) { return editor && editor.hasCommand(cmd); };
+		var plug = function (name) { return editor && !!editor.plugins[name]; };
+		var PHASES = [
+			{ n: 0, t: 'Fundação', ready: function () { return !!editor; }, items: [
+				'O editor substitui o textarea e o texto inicial aparece',
+				'Digitar atualiza as abas HTML e $_POST',
+				'Clicar no espaço vazio abaixo do texto foca o editor',
+				'Recriar editor com tema escuro / auto',
+				'Somente leitura impede digitar; desativado deixa cinza',
+				'Altura fixa (ex.: 300) gera rolagem interna',
+				'Idioma en/pt_br (console: editor.i18n("Bold"))',
+				'Conteúdo vazio gera $_POST vazio ("")'
+			] },
+			{ n: 1, t: 'Seleção e estilos', ready: function () { return !!(editor && editor.s && has('bold')); }, items: [
+				'Negrito em parte de uma palavra',
+				'Negrito numa seleção que atravessa 2 parágrafos',
+				'Aplicar negrito de novo remove',
+				'Cursor sem seleção + Ctrl+B + digitar sai em negrito',
+				'Ctrl+I e Ctrl+U funcionam',
+				'Subscrito e sobrescrito não se acumulam',
+				'formatblock H2 em 2 parágrafos; P volta ao normal',
+				'Limpar formatação remove estilos',
+				'Aba DOM ao vivo: nenhum marcador sobra depois dos comandos'
+			] },
+			{ n: 2, t: 'Interface base', ready: function () { return !!(editor && editor.toolbar); }, items: [
+				'Toolbar aparece no editor com separadores e ícones',
+				'Botões mostram estado ativo ao mover o cursor (negrito, formato do bloco)',
+				'Dropdown "Formato do bloco" abre, mostra prévias e o valor atual; Esc fecha',
+				'Toolbar responsiva: estreitar (Largura 380) mostra o botão "…" com o restante',
+				'Diálogos alert/confirm/prompt (Console → Exemplos) abrem, arrastam e fecham com Esc',
+				'Popup ancorado numa imagem (preset "Mídia e links" + exemplo do console)',
+				'Seletor de cor aplica a cor na seleção (exemplo do console)',
+				'Mensagens editor.message.* aparecem no canto e somem',
+				'Menu de contexto do console abre no ponto e funciona com setas/Enter',
+				'Tema escuro em toolbar, popups e diálogos',
+				'Somente leitura desativa os botões (exceto Selecionar tudo)'
+			] },
+			{ n: 3, t: 'Histórico', ready: function () { return has('undo') && has('redo'); }, items: [
+				'Ctrl+Z desfaz digitação em blocos razoáveis',
+				'Ctrl+Y / Ctrl+Shift+Z refaz',
+				'Desfazer restaura a posição do cursor',
+				'Desfazer um comando de formatação'
+			] },
+			{ n: 4, t: 'Formatação completa', ready: function () { return has('fontsize') && has('forecolor') && has('justifycenter') && has('pullquote'); }, items: [
+				'Fonte e tamanho (lista, aumentar/diminuir)', 'Cor de texto e de fundo (botão dividido: clique repete a última cor)',
+				'Alinhamentos (ícone do botão acompanha o bloco)', 'Altura da linha',
+				'Recuo / remover recuo (em listas muda o nível)', 'Listas com marcadores e numeradas (estilos pela seta do botão)',
+				'Linha horizontal', 'Pincel de formatação (clique, depois selecione com o mouse; Esc cancela)',
+				'Caracteres especiais (diálogo com busca)', 'Classe CSS (botão CSS)',
+				'Marca-texto com cor (botão dividido)', 'Código em linha',
+				'Maiúsculas/minúsculas/Primeira Letra (mantém negrito e seleção)',
+				'Caixa de destaque: criar, clicar nela para trocar o tipo ou remover',
+				'Lista de tarefas: clicar na caixa marca/desmarca; estado salvo no HTML',
+				'Colunas: 2 e 3, remover mantendo o conteúdo; estreitar a janela empilha as colunas',
+				'Aspa decorativa: inserir (botão “), mudar linhas 2–8 pelo popup ao clicar na aspa',
+				'Aspa decorativa: altura da aspa = N linhas do texto (Console → Exemplos → medir)',
+				'Aspa decorativa: trocar a cor, adicionar/remover autor, remover citação',
+				'Aspa decorativa: aba HTML sem contenteditable; recarregar o HTML e o popup volta a funcionar',
+				'Preset "Notícia": aspa, caixa, colunas e tarefas aparecem iguais em Console → Exemplos → "abrir sem CSS"'
+			] },
+			{ n: 5, t: 'Teclado e normalização', ready: function () { return plug('keyboard'); }, items: [
+				'Enter cria parágrafo; Shift+Enter quebra linha',
+				'Enter em item vazio de lista sai da lista',
+				'Backspace no início de parágrafo une com o anterior',
+				'Tab/Shift+Tab em lista muda o nível',
+				'Texto solto é envolvido em <p>',
+				'Placeholder aparece com o editor vazio',
+				'Enter no fim de um título cria parágrafo; no início, parágrafo vazio acima',
+				'Enter em parágrafo vazio no fim de caixa de destaque/recolher sai do bloco',
+				'Enter na legenda da imagem vai para o parágrafo depois da figura',
+				'Backspace no início de item de lista sobe um nível / vira parágrafo',
+				'Backspace logo depois de linha horizontal, imagem, galeria, vídeo ou arquivo remove o bloco (Ctrl+Z desfaz)',
+				'Apagar tudo (Ctrl+A, Delete) e digitar: o texto entra num <p>'
+			] },
+			{ n: 6, t: 'Colar e limpar', ready: function () { return plug('paste') || plug('cleanhtml') || plug('clean-html'); }, items: [
+				'Colar texto de uma página web (pergunta manter/limpar)',
+				'Colar do Word mantém/limpa formatação',
+				'Colar texto puro (Ctrl+Shift+V)',
+				'Preset "HTML perigoso": nenhum aviso de XSS no console do navegador',
+				'Copiar/recortar/colar pelos botões',
+				'Colar de site com cores/tamanhos: diálogo Manter / Limpar / Só texto ("Lembrar" vale até recarregar)',
+				'Colar vários parágrafos no meio de uma frase: o 1º continua a linha e o último se une ao resto',
+				'Colar imagem (print de tela) é recusado com aviso',
+				'Imprimir (botão ou Ctrl+P no editor): layout do site, recolhidos abertos, galeria em miniaturas, endereço dos links',
+				'Console: DText.clean.sanitize(\'<img src=x onerror=alert(1)>\') remove o onerror'
+			] },
+			{ n: 7, t: 'Links e mídia', ready: function () { return has('link') || has('image'); }, items: [
+				'Inserir/editar/remover link (nova aba, nofollow)',
+				'Inserir imagem por URL e por upload (endpoint do CMS)',
+				'Propriedades da imagem (alt, tamanho, alinhamento, borda)',
+				'Legenda de imagem', 'Redimensionar imagem arrastando',
+				'Inserir vídeo do YouTube', 'Arrastar e soltar imagem', 'Âncora',
+				'Imagem: clicar mostra 4 alças nos cantos; arrastar uma alça muda a largura (em %); Ctrl+Z desfaz',
+				'Imagem: arrastar a foto para outro ponto do texto a move para antes/depois do parágrafo onde foi solta',
+				'Âncora: cursor num título → botão âncora → nome; o bloco mostra ⚓ na margem e ganha id',
+				'Âncora: em Inserir link, o campo URL sugere as âncoras da notícia (#nome) e o link abre na mesma aba',
+				'Imagem: botão Inserir imagem → Procurar (uploader simulado) ou URL; legenda, alinhamento, largura',
+				'Imagem: clicar abre popup (propriedades, esquerda/centro/direita, slider de largura ao vivo, remover); duplo clique edita',
+				'Imagem: largura pelo slider no diálogo; "Tamanho original" desativa o slider',
+				'Visualizar (olho): Computador/Tablet/Celular e Abrir em nova aba mostram a notícia como publicada',
+				'Visualizar usa o layout do site (examples/site-preview.js; o título é o Título 1 dentro do editor)',
+				'Tamanho do texto: botão "16px" ao lado do A+ → digitar qualquer valor (Enter) ou escolher na lista',
+				'Tabela: grade (passar o mouse escolhe linhas × colunas) ou campos Linhas/Colunas; Tab entre células; clicar → popup de linhas/colunas',
+				'Desfazer/refazer: botões e Ctrl+Z / Ctrl+Y desfazem digitação e comandos (tabela, negrito, galeria…)',
+				'Caixa de destaque: clicar → Preenchimento Justo / ½ linha / 1 linha ou deslizante (0 a 2 linhas)',
+				'Arquivo (clipe): Nome, Descrição e arquivo PDF/ZIP (escolher ou arrastar); outros tipos são recusados; clicar no cartão → Editar/Remover',
+				'Vídeo do YouTube: colar link (watch, youtu.be, shorts, código de incorporação), legenda e largura; tocar na Visualização',
+				'Link: selecionar texto → Inserir link (ou Ctrl+K); texto exibido + endereço; clicar no link → editar/remover',
+				'Colunas: escolher de 2 a 6 colunas; no Celular da visualização elas quebram linha',
+				'Recolher/expandir: selecionar parágrafos → botão; editar a linha de destaque; na visualização clicar abre e fecha',
+				'Galeria: nome, capa (escolher ou 1ª foto), adicionar várias fotos, reordenar, descrição, remover foto',
+				'Galeria: no conteúdo é um bloco só; clicar → Editar/Remover; recarregar o HTML e editar de novo',
+				'Galeria: na notícia só "Galeria de Fotos" + capa; popup → Ver galeria abre o visualizador (setas, miniaturas, ← → Esc)',
+				'Galeria: na Visualização, clicar na capa abre o visualizador',
+				'Galeria e imagem aparecem iguais sem o CSS do DText (Console → abrir sem CSS)'
+			] },
+			{ n: 8, t: 'Tabelas', ready: function () { return has('inserttable') || has('table'); }, items: [
+				'Inserir tabela pela grade', 'Selecionar várias células arrastando',
+				'Mesclar e dividir células', 'Inserir/remover linhas e colunas',
+				'Redimensionar colunas', 'Tab navega entre células',
+				'Arrastar o mouse de uma célula a outra seleciona o retângulo (ou clique + Shift+clique); Esc cancela; Delete esvazia',
+				'Popup com "N células" → Mesclar células junta o texto de todas; clicar na célula mesclada → Dividir célula',
+				'Inserir/excluir linha e coluna atravessando células mescladas mantém a grade sem buracos',
+				'Com várias células selecionadas, insere/exclui tantas linhas/colunas quanto a seleção',
+				'Arrastar a borda entre colunas muda as larguras (em %); a borda da direita muda a largura da tabela',
+				'Ctrl+Z desfaz mesclar, dividir e redimensionar'
+			] },
+			{ n: 9, t: 'Popups contextuais', ready: function () { return plug('inline-popup') || plug('inlinepopup'); }, items: [
+				'Popup ao clicar em imagem', 'Popup ao clicar em link', 'Popup em tabela', 'Popup ao selecionar texto',
+				'Selecionar texto com o mouse ou Shift+setas → barra flutuante (negrito, itálico, sublinhado, tachado, link, código, limpar)',
+				'A barra some ao digitar, clicar fora ou Esc; não aparece no código-fonte nem em seleção de células'
+			] },
+			{ n: 10, t: 'Modos de exibição', ready: function () { return has('source') || has('fullsize'); }, items: [
+				'Código-fonte (ida e volta sem perder conteúdo)', 'Tela cheia', 'Visualizar', 'Imprimir',
+				'Toolbar fixa ao rolar a página', 'Redimensionar o editor pela alça',
+				'Código-fonte: HTML formatado (um bloco por linha) com números de linha; Tab/Shift+Tab recuam; Ctrl+Shift+U alterna',
+				'Código-fonte: só Código-fonte, Tela cheia, Visualizar e Imprimir ficam ativos na barra',
+				'Código-fonte: editar e voltar aplica a mudança; Ctrl+Z desfaz a edição feita no código',
+				'Código-fonte: aba $_POST mostra o HTML digitado enquanto o código está aberto',
+				'Código-fonte: digitar <script> ou onerror e voltar → aviso e código removido',
+				'Tela cheia: botão ou Ctrl+Shift+F; Esc sai (com popup aberto, Esc fecha só o popup); a página não rola por trás',
+				'Tela cheia: texto numa coluna centralizada; funciona junto com o código-fonte'
+			] },
+			{ n: 11, t: 'Status e limites', ready: function () { return plug('stat') || plug('limit'); }, items: [
+				'Contador de caracteres e palavras', 'Caminho do elemento (xpath)', 'Limite de caracteres bloqueia digitação',
+				'Barra de status: "N palavras · N caracteres · N min de leitura"; passar o mouse mostra o detalhe',
+				'Selecionar texto mostra "Seleção: N palavras, N caracteres"',
+				'Caminho "corpo › p › strong": clicar num item seleciona o elemento',
+				'Galeria, vídeo, arquivo e a aspa decorativa não entram na contagem',
+				'Opções extras {"limitChars": 60}: contador "52 / 60", amarelo perto do limite, digitação bloqueada no limite',
+				'Com limite: colar texto grande é recusado com aviso de quanto falta',
+				'Conteúdo acima do limite: borda e contador vermelhos; envio do formulário barrado',
+				'Também {"limitWords": 300} e {"limitHTML": 65535} (tamanho do HTML salvo)',
+				'"DText" no canto da barra abre o Sobre (versão, autor, atalhos)'
+			] },
+			{ n: 12, t: 'Ferramentas', ready: function () { return has('find') || has('search'); }, items: [
+				'Buscar e substituir',
+				'Ctrl+F (ou botão lupa) abre a barra; destaca todos os resultados e o atual em laranja; "2 de 5"; Enter/Shift+Enter navegam',
+				'Busca ignora acentos e maiúsculas ("acao" acha "Ação"); Aa diferencia maiúsculas; ab| só palavra inteira',
+				'Ctrl+H abre com Substituir; Substituir tudo desfaz com um Ctrl+Z; Esc fecha e seleciona o trecho achado'
+			] },
+			{ n: 13, t: 'Envio de imagens', ready: function () { return plug('uploader') || !!(window.DText && DText.upload); }, items: [
+				'Inserir imagem → Procurar abre o uploader: arrastar fotos ou clicar; miniatura com barra de progresso; descrição (alt)',
+				'Galeria → Adicionar fotos: várias de uma vez; tipo errado (PDF) aparece em vermelho e não entra',
+				'Arrastar uma foto do computador para dentro do texto (ou colar um print) envia e insere no ponto; durante o envio não vai para o HTML',
+				'Fotos maiores que 1920 px são reduzidas no navegador antes do envio',
+				'No servidor: php/upload-imagem.php confere o conteúdo, regrava a imagem (remove metadados) e gera miniatura'
+			] }
+		];
+
+		/* ------------------------------------------------------------------ */
+		/* Opções                                                              */
+		/* ------------------------------------------------------------------ */
+		var OPT_FIELDS = ['language', 'theme', 'height', 'minHeight', 'width', 'direction', 'readonly', 'disabled',
+			'toolbar', 'statusbar', 'spellcheck', 'autofocus', 'disablePlugins', 'extra'];
+
+		function readForm() {
+			var f = {};
+			OPT_FIELDS.forEach(function (k) {
+				var el = $('o-' + k);
+				f[k] = el.type === 'checkbox' ? el.checked : el.value;
+			});
+			return f;
+		}
+
+		function writeForm(f) {
+			OPT_FIELDS.forEach(function (k) {
+				if (f[k] === undefined) { return; }
+				var el = $('o-' + k);
+				if (el.type === 'checkbox') { el.checked = !!f[k]; } else { el.value = f[k]; }
+			});
+		}
+
+		function buildOptions(f) {
+			var size = function (v) { v = String(v).trim(); return /^\d+$/.test(v) ? Number(v) : (v || 'auto'); };
+			var o = {
+				language: f.language,
+				theme: f.theme,
+				height: size(f.height),
+				minHeight: Number(f.minHeight) || 0,
+				width: size(f.width),
+				direction: f.direction,
+				readonly: f.readonly,
+				disabled: f.disabled,
+				toolbar: f.toolbar,
+				statusbar: f.statusbar,
+				spellcheck: f.spellcheck,
+				autofocus: f.autofocus,
+				disablePlugins: f.disablePlugins
+			};
+			if (f.extra && f.extra.trim()) {
+				o = DText.utils.extend(o, JSON.parse(f.extra));
+			}
+			return o;
+		}
+
+		/* ------------------------------------------------------------------ */
+		/* Editor                                                              */
+		/* ------------------------------------------------------------------ */
+		var editor = null;
+		window.editor = null;
+
+		function createEditor(content) {
+			var form = readForm();
+			var opts;
+			try {
+				opts = buildOptions(form);
+				$('pg-opts-msg').textContent = '';
+			} catch (e) {
+				$('pg-opts-msg').innerHTML = '<span class="err">JSON inválido nas opções extras: ' + DText.utils.escapeHtml(e.message) + '</span>';
+				return;
+			}
+			store.set('options', form);
+
+			if (editor && !editor.isDestroyed) {
+				content = content === undefined ? editor.value : content;
+				editor.destroy();
+			}
+			$('pg-content').value = content === undefined ? $('pg-content').value : content;
+
+			// envio de imagens simulado pelo uploader do DText (no CMS: imageUploadUrl → php/upload-imagem.php).
+			// Para testar um uploader próprio do CMS, use nas opções: imageBrowser = DTextFakeUploader (fotos do picsum.photos)
+			if (!opts.imageBrowser && !opts.imageUpload && !opts.imageUploadUrl && window.DTextFakeImageUpload) {
+				opts.imageUpload = window.DTextFakeImageUpload;
+			}
+			// upload de arquivos simulado (blob: temporário); no CMS: fileUploadUrl ou fileUpload
+			if (!opts.fileUpload && !opts.fileUploadUrl && window.DTextFakeFileUpload) {
+				opts.fileUpload = window.DTextFakeFileUpload;
+			}
+			// visualização (olho) com o layout de um site de exemplo
+			if (!opts.preview && window.DTextSitePreview) {
+				opts.preview = window.DTextSitePreview;
+			}
+			try {
+				editor = window.editor = DText.make('#pg-content', opts);
+			} catch (e) {
+				$('pg-opts-msg').innerHTML = '<span class="err">Erro ao criar o editor: ' + DText.utils.escapeHtml(e.message) + '</span>';
+				console.error(e);
+				return;
+			}
+
+			hookEvents(editor);
+			renderCommands();
+			renderPlugins();
+			renderChecklist();
+			refreshOutputs();
+			logLine('<b>editor criado</b> ' + DText.utils.escapeHtml(JSON.stringify(opts)));
+		}
+
+		/* Registra no log todos os eventos que o editor dispara */
+		var NOISY = /^(keydown|keyup|keypress|beforeinput|input|mousedown|mouseup|click|dblclick|touchstart|touchend|dragover|dragenter|dragleave|beforegetvalue|aftergetvalue|compositionstart|compositionend)$/;
+		function hookEvents(ed) {
+			var orig = ed.events.fire;
+			ed.events.fire = function (name) {
+				var n = String(name).toLowerCase();
+				if (!$('pg-log-pause').checked && ($('pg-log-noisy').checked || !NOISY.test(n))) {
+					var args = Array.prototype.slice.call(arguments, 1).map(describe).join(', ');
+					logLine('<b>' + DText.utils.escapeHtml(name) + '</b> ' + DText.utils.escapeHtml(args));
+				}
+				return orig.apply(this, arguments);
+			};
+			ed.events.on('change.playground afterCommand.playground', scheduleRefresh);
+		}
+
+		function describe(v) {
+			if (v === null || v === undefined) { return String(v); }
+			if (typeof Event !== 'undefined' && v instanceof Event) { return v.type + (v.key ? '(' + v.key + ')' : ''); }
+			if (DText.dom.isNode(v)) { return '<' + v.nodeName.toLowerCase() + '>'; }
+			if (typeof v === 'string') { return JSON.stringify(v.length > 60 ? v.slice(0, 60) + '…' : v); }
+			if (typeof v === 'object') { try { var s = JSON.stringify(v); return s.length > 80 ? s.slice(0, 80) + '…' : s; } catch (e) { return '[objeto]'; } }
+			return String(v);
+		}
+
+		function logLine(html) {
+			var log = $('pg-log');
+			var div = document.createElement('div');
+			div.innerHTML = '<span class="muted">' + new Date().toLocaleTimeString() + '</span> ' + html;
+			log.insertBefore(div, log.firstChild);
+			while (log.childNodes.length > 300) { log.removeChild(log.lastChild); }
+		}
+
+		/* ------------------------------------------------------------------ */
+		/* Comandos                                                            */
+		/* ------------------------------------------------------------------ */
+		var CMD_LABELS = {
+			bold: '<b>B</b>', italic: '<i>I</i>', underline: '<u>U</u>', strikethrough: '<s>S</s>',
+			subscript: 'x<sub>2</sub>', superscript: 'x<sup>2</sup>', inlinecode: '<code>code</code>',
+			highlight: '<mark>highlight</mark>', inserthorizontalrule: 'hr', pullquote: '“ pullquote'
+		};
+		var CMD_VALUES = {
+			formatblock: ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'pre', 'div'],
+			fontname: ['Georgia,serif', "'Courier New',Courier,monospace", ''],
+			fontsize: ['12px', '18px', '24px', 'increase', 'decrease', ''],
+			forecolor: ['#c0392b', '#2563eb', ''],
+			backcolor: ['#fff2cc', '#d9ead3', ''],
+			lineheight: ['1', '1.5', '2', ''],
+			insertunorderedlist: ['default', 'disc', 'circle', 'square'],
+			insertorderedlist: ['default', 'decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman'],
+			changecase: ['upper', 'lower', 'title', 'sentence'],
+			callout: ['info', 'warning', 'success', 'danger', 'tip', 'remove'],
+			columns: ['2', '3', 'remove'],
+			applyclass: ['dt-text-lead', 'dt-text-small', 'dt-text-muted', ''],
+			pullquote: ['2', '3', '5', '7', '8', 'remove']
+		};
+		// comandos com valor que também têm um botão sem valor (alternar)
+		var CMD_ALSO_PLAIN = ['insertunorderedlist', 'insertorderedlist', 'pullquote', 'highlight', 'callout'];
+
+		function renderCommands() {
+			var box = $('pg-cmds');
+			box.innerHTML = '';
+			var names = Object.keys(editor._commands).sort();
+			$('pg-cmd-count').textContent = names.length + ' comandos';
+
+			names.forEach(function (name) {
+				if (CMD_VALUES[name]) {
+					if (CMD_ALSO_PLAIN.indexOf(name) !== -1) {
+						box.appendChild(cmdButton(name, undefined, CMD_LABELS[name] || name));
+					}
+					CMD_VALUES[name].forEach(function (val) {
+						box.appendChild(cmdButton(name, val, name + ': ' + (val === '' ? '∅' : val)));
+					});
+					return;
+				}
+				box.appendChild(cmdButton(name, undefined, CMD_LABELS[name] || name));
+			});
+		}
+
+		function cmdButton(name, value, label) {
+			var b = document.createElement('button');
+			b.type = 'button';
+			b.innerHTML = label;
+			b.title = name + (value !== undefined ? '(' + value + ')' : '');
+			b.setAttribute('aria-label', b.title);
+			b.dataset.cmd = name;
+			if (value !== undefined) { b.dataset.value = value; }
+			// mousedown + preventDefault: não tira o foco/seleção do editor
+			b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+			b.addEventListener('click', function () {
+				try {
+					editor.execCommand(name, value);
+				} catch (e) {
+					logLine('<span class="err">erro em ' + name + ': ' + DText.utils.escapeHtml(e.message) + '</span>');
+					console.error(e);
+				}
+				updateActive();
+			});
+			return b;
+		}
+
+		function updateActive() {
+			if (!editor || editor.isDestroyed) { return; }
+			Array.prototype.forEach.call($('pg-cmds').querySelectorAll('button'), function (b) {
+				var def = editor._commands[b.dataset.cmd];
+				var on = false;
+				if (def && typeof def.isActive === 'function' && editor.isFocused) {
+					try { on = !!def.isActive.call(editor, b.dataset.cmd, b.dataset.value); } catch (e) { on = false; }
+				}
+				b.classList.toggle('on', on);
+			});
+		}
+
+		$('pg-cmd-run').addEventListener('mousedown', function (e) { e.preventDefault(); });
+		$('pg-cmd-run').addEventListener('click', function () {
+			var name = $('pg-cmd-name').value.trim();
+			var val = $('pg-cmd-value').value;
+			if (!name) { return; }
+			try {
+				var r = editor.execCommand(name, val === '' ? undefined : val);
+				logLine('<b>execCommand</b> ' + DText.utils.escapeHtml(name) + ' → ' + DText.utils.escapeHtml(describe(r)));
+			} catch (e) {
+				logLine('<span class="err">' + DText.utils.escapeHtml(e.message) + '</span>');
+			}
+		});
+
+		function renderPlugins() {
+			$('pg-plugin-list').textContent = Object.keys(editor.plugins).join(', ') || '(nenhum)';
+		}
+
+		/* ------------------------------------------------------------------ */
+		/* Saídas                                                              */
+		/* ------------------------------------------------------------------ */
+		function pretty(html) {
+			if (!$('pg-pretty').checked) { return html; }
+			return html
+				.replace(/(<\/(p|h[1-6]|blockquote|pre|li|ul|ol|table|thead|tbody|tr|figure|div)>)/gi, '$1\n')
+				.replace(/(<(ul|ol|table|thead|tbody|tr)( [^>]*)?>)/gi, '$1\n')
+				.replace(/(<(br|hr)( [^>]*)?\/?>)/gi, '$1\n')
+				.replace(/\n+/g, '\n')
+				.trim();
+		}
+
+		var refreshTimer = 0;
+		function scheduleRefresh() {
+			clearTimeout(refreshTimer);
+			refreshTimer = setTimeout(refreshOutputs, 60);
+		}
+
+		function refreshOutputs() {
+			if (!editor || editor.isDestroyed) { return; }
+			var value = editor.value;
+			$('pg-html').textContent = pretty(value) || '(vazio)';
+			$('pg-post').textContent = JSON.stringify($('pg-content').value);
+			$('pg-dom').textContent = editor.area.innerHTML.replace(/﻿/g, '⟨ZW⟩');
+			if ($('pg-autosave').checked) { store.set('content', value); }
+			updateActive();
+			updateSelection();
+		}
+
+		function updateSelection() {
+			if (!editor || editor.isDestroyed) { return; }
+			var sel = window.getSelection();
+			var path = $('pg-path');
+			if (!sel.rangeCount || !editor.area.contains(sel.anchorNode)) {
+				return;
+			}
+			var parts = [];
+			var n = sel.anchorNode;
+			while (n && n !== editor.area) {
+				if (n.nodeType === 1) {
+					var s = n.nodeName.toLowerCase();
+					if (n.getAttribute('style')) { s += '[style]'; }
+					if (n.hasAttribute('data-dt-temp')) { s += '[temp]'; }
+					parts.unshift(s);
+				}
+				n = n.parentNode;
+			}
+			path.innerHTML = parts.length
+				? parts.map(function (p) { return '<span>' + DText.utils.escapeHtml(p) + '</span>'; }).join('›')
+				: '<span class="muted">(raiz do editor)</span>';
+			var r = sel.getRangeAt(0);
+			$('pg-selinfo').textContent = (sel.isCollapsed ? 'Cursor (sem seleção)' : 'Seleção: ' + JSON.stringify(sel.toString().slice(0, 50)))
+				+ ' · início offset ' + r.startOffset + ' · fim offset ' + r.endOffset;
+		}
+
+		document.addEventListener('selectionchange', function () {
+			if (editor && !editor.isDestroyed && editor.isFocused) {
+				updateSelection();
+				updateActive();
+			}
+		});
+
+		$('pg-pretty').addEventListener('change', refreshOutputs);
+		$('pg-copy-html').addEventListener('click', function () {
+			navigator.clipboard.writeText(editor.value).then(function () { logLine('HTML copiado'); });
+		});
+		$('pg-log-clear').addEventListener('click', function () { $('pg-log').innerHTML = ''; });
+
+		/* Seções recolhíveis: lembra aberto/fechado */
+		Array.prototype.forEach.call(document.querySelectorAll('details.fold'), function (d) {
+			var key = 'fold:' + d.id;
+			if (store.get(key) === true) { d.open = true; }
+			d.addEventListener('toggle', function () { store.set(key, d.open); });
+		});
+
+		/* Abas */
+		$('pg-tabs').addEventListener('click', function (e) {
+			var name = e.target.dataset && e.target.dataset.tab;
+			if (!name) { return; }
+			Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (el) {
+				el.classList.toggle('on', el.dataset.tab === name);
+			});
+			store.set('tab', name);
+			refreshOutputs();
+		});
+
+		/* Console */
+		function showResult(out, v) {
+			if (v === undefined) { return '(executado)'; }
+			if (typeof v === 'string') { return v; }
+			if (DText.dom.isNode(v)) { return '<' + v.nodeName.toLowerCase() + '>'; }
+			try { var j = JSON.stringify(v, null, 2); return j === undefined ? String(v) : j; } catch (e) { return '[' + ((v && v.constructor && v.constructor.name) || typeof v) + ']'; }
+		}
+		function runJs() {
+			var out = $('pg-js-out');
+			var code = $('pg-js').value;
+			var fn;
+			// expressão (devolve o valor) ou, se não compilar, bloco de instruções
+			try { fn = (0, eval)('(function(editor){ return (' + code + '\n); })'); } catch (e) {
+				try { fn = (0, eval)('(function(editor){ ' + code + '\n })'); } catch (e2) { out.className = 'err'; out.textContent = e2.name + ': ' + e2.message; return; }
+			}
+			try {
+				var result = fn(editor);
+				out.className = '';
+				if (result && typeof result.then === 'function') {
+					// Promise (alert/confirm/prompt): mostra o valor quando resolver
+					out.textContent = '(Promise pendente…)';
+					result.then(function (v) {
+						out.textContent = 'Promise resolvida: ' + (v === undefined ? 'undefined' : JSON.stringify(v));
+						refreshOutputs();
+					});
+				} else {
+					out.textContent = showResult(out, result);
+				}
+			} catch (e3) {
+				out.className = 'err';
+				out.textContent = e3.name + ': ' + e3.message;
+			}
+			refreshOutputs();
+		}
+		$('pg-js-run').addEventListener('click', runJs);
+		$('pg-js').addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runJs(); }
+		});
+		$('pg-js-snippets').addEventListener('change', function () {
+			if (this.value) { $('pg-js').value = this.value; this.value = ''; }
+		});
+
+		/* Conteúdos */
+		Object.keys(PRESETS).forEach(function (name) {
+			var b = document.createElement('button');
+			b.type = 'button';
+			b.textContent = name;
+			b.addEventListener('click', function () {
+				editor.value = PRESETS[name];
+				refreshOutputs();
+				logLine('<b>conteúdo</b> ' + DText.utils.escapeHtml(name));
+			});
+			$('pg-presets').appendChild(b);
+		});
+
+		/* Checklist */
+		function renderChecklist() {
+			var checked = store.get('checks', {});
+			var open = store.get('open', { 0: true, 1: true });
+			var box = $('pg-checklist');
+			box.innerHTML = '';
+			PHASES.forEach(function (ph) {
+				var ready = false;
+				try { ready = !!ph.ready(); } catch (e) {}
+				var done = ph.items.filter(function (it, i) { return checked[ph.n + ':' + i]; }).length;
+				var badge = !ready ? '<span class="badge no">não carregada</span>'
+					: done === ph.items.length ? '<span class="badge ok">testada</span>'
+					: '<span class="badge part">' + done + '/' + ph.items.length + '</span>';
+				var d = document.createElement('details');
+				d.className = 'phase';
+				d.open = !!open[ph.n];
+				d.innerHTML = '<summary><strong>Fase ' + ph.n + '</strong> ' + ph.t + ' ' + badge + '</summary>';
+				var ul = document.createElement('ul');
+				ph.items.forEach(function (it, i) {
+					var key = ph.n + ':' + i;
+					var li = document.createElement('li');
+					li.innerHTML = '<label><input type="checkbox" ' + (checked[key] ? 'checked' : '') + (ready ? '' : ' disabled') + '> <span>' + DText.utils.escapeHtml(it) + '</span></label>';
+					li.querySelector('input').addEventListener('change', function () {
+						var c = store.get('checks', {});
+						if (this.checked) { c[key] = true; } else { delete c[key]; }
+						store.set('checks', c);
+						renderChecklist();
+					});
+					ul.appendChild(li);
+				});
+				d.appendChild(ul);
+				d.addEventListener('toggle', function () {
+					var o = store.get('open', {});
+					o[ph.n] = d.open;
+					store.set('open', o);
+				});
+				box.appendChild(d);
+			});
+		}
+		$('pg-check-reset').addEventListener('click', function () {
+			if (confirm('Desmarcar todos os itens do checklist?')) { store.set('checks', {}); renderChecklist(); }
+		});
+
+		/* Botões de opções */
+		$('pg-apply').addEventListener('click', function () { createEditor(); });
+		$('pg-reset-opts').addEventListener('click', function () {
+			writeForm(DEFAULT_FORM);
+			createEditor();
+		});
+
+		/* Cabeçalho */
+		$('pg-version').textContent = 'v' + DText.version;
+		$('pg-build').textContent = PG_BUILD === 'dist' ? 'carregado de dist/' : 'carregado de src/';
+		$('pg-switch-build').textContent = PG_BUILD === 'dist' ? 'Usar src/' : 'Testar dist/';
+		$('pg-switch-build').title = PG_BUILD === 'dist' ? 'Carregar os arquivos de src/' : 'Carregar dist/dtext.js (rode .\\build.ps1 antes)';
+		$('pg-switch-build').href = PG_BUILD === 'dist' ? '?' : '?build=dist';
+
+		/* Início */
+		var DEFAULT_FORM = readForm();
+		writeForm(store.get('options', {}));
+		var tab = store.get('tab', 'html');
+		var tabBtn = document.querySelector('#pg-tabs [data-tab="' + tab + '"]');
+		if (tabBtn) { tabBtn.click(); }
+		createEditor(store.get('content', PRESETS['Formatação mista']));
+	})();
+	</script>
+</body>
+</html>

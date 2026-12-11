@@ -1,0 +1,12 @@
+# arquivos só desta máquina (configuração do portal, testes antigos, planejamento interno)
+local/
+PLANO.md
+.claude/
+
+# envios feitos pelos endpoints PHP de exemplo
+uploads/
+
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

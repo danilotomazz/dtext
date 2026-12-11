@@ -1,0 +1,356 @@
+/*
+ * DText — interface: botões, toolbar, listas, popups, menu de contexto, mensagens e barra de status.
+ * Usa as variáveis --dt-* do base.css (tema claro/escuro/auto).
+ */
+
+.dt-container,
+.dt-box {
+	--dt-success: #15803d;
+	--dt-warning: #b45309;
+	--dt-btn-size: 32px;
+}
+
+.dt-container.dt-theme-dark,
+.dt-box.dt-theme-dark {
+	--dt-success: #4ade80;
+	--dt-warning: #fbbf24;
+}
+
+@media (prefers-color-scheme: dark) {
+	.dt-container.dt-theme-auto,
+	.dt-box.dt-theme-auto {
+		--dt-success: #4ade80;
+		--dt-warning: #fbbf24;
+	}
+}
+
+/* ---- Foco visível ---- */
+.dt-container :focus-visible,
+.dt-box :focus-visible {
+	outline: 2px solid var(--dt-accent);
+	outline-offset: 1px;
+}
+
+.dt-container .dt-wysiwyg:focus-visible {
+	outline: 0;
+}
+
+/* ---- Botões ---- */
+.dt-btn-wrap {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: stretch;
+	border-radius: 4px;
+}
+
+.dt-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	min-width: var(--dt-btn-size);
+	height: var(--dt-btn-size);
+	margin: 0;
+	padding: 0 6px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	line-height: 1;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.dt-btn:hover {
+	background: var(--dt-hover-bg);
+}
+
+.dt-btn-wrap.dt-active > .dt-btn:first-child,
+.dt-btn-wrap.dt-open > .dt-btn {
+	background: var(--dt-active-bg);
+	color: var(--dt-accent);
+}
+
+.dt-btn-wrap.dt-disabled > .dt-btn {
+	opacity: 0.4;
+	cursor: default;
+	background: transparent;
+}
+
+.dt-btn-caret .dt-icon,
+.dt-btn-arrow .dt-icon {
+	width: 14px;
+	height: 14px;
+}
+
+.dt-btn-split > .dt-btn:first-child {
+	border-radius: 4px 0 0 4px;
+	padding-right: 3px;
+}
+
+.dt-btn-arrow {
+	min-width: 16px;
+	padding: 0 1px;
+	border-radius: 0 4px 4px 0;
+}
+
+.dt-btn-split:hover > .dt-btn {
+	box-shadow: inset 0 0 0 1px var(--dt-hover-bg);
+}
+
+.dt-btn-value .dt-btn {
+	justify-content: space-between;
+	min-width: 118px;
+}
+
+.dt-btn-value .dt-btn > .dt-icon:first-child {
+	display: none;
+}
+
+.dt-btn-text {
+	overflow: hidden;
+	max-width: 140px;
+	text-overflow: ellipsis;
+}
+
+/* Botões de diálogo/formulário */
+.dt-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 4px 14px;
+	border: 1px solid var(--dt-border);
+	border-radius: 4px;
+	background: var(--dt-bg);
+	color: var(--dt-color);
+	font: inherit;
+	cursor: pointer;
+}
+
+.dt-button:hover {
+	background: var(--dt-hover-bg);
+}
+
+.dt-button-primary {
+	border-color: var(--dt-accent);
+	background: var(--dt-accent);
+	color: var(--dt-accent-contrast);
+}
+
+.dt-button-primary:hover {
+	background: color-mix(in srgb, var(--dt-accent) 85%, #000);
+}
+
+.dt-button-danger {
+	border-color: var(--dt-danger);
+	background: var(--dt-danger);
+	color: #fff;
+}
+
+/* ---- Toolbar ---- */
+.dt-toolbar {
+	display: flex;
+	flex-direction: column;
+	padding: 3px 4px;
+	/* a largura dos botões não alarga o editor (em grid/flex do CMS): o que não cabe vai para o "…" */
+	contain: inline-size;
+}
+
+.dt-toolbar-row {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 1px;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.dt-toolbar-row + .dt-toolbar-row {
+	margin-top: 2px;
+}
+
+.dt-toolbar-wrapping .dt-toolbar-row {
+	flex-wrap: wrap;
+}
+
+.dt-separator {
+	flex: 0 0 auto;
+	align-self: stretch;
+	width: 1px;
+	margin: 6px 4px;
+	background: var(--dt-border);
+}
+
+.dt-btn-wrap-dots {
+	margin-left: auto;
+}
+
+.dt-toolbar-overflow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1px;
+	max-width: 290px;
+	padding: 4px;
+}
+
+/* ---- Popup ---- */
+.dt-popup {
+	position: fixed;
+	z-index: calc(var(--dt-z) + 10);
+	overflow: auto;
+	min-width: 40px;
+	max-width: calc(100vw - 16px);
+	border: 1px solid var(--dt-border);
+	border-radius: var(--dt-radius);
+	background: var(--dt-bg);
+	box-shadow: var(--dt-shadow);
+}
+
+.dt-popup-content {
+	padding: 0;
+}
+
+/* ---- Lista ---- */
+.dt-list {
+	min-width: 160px;
+	padding: 4px 0;
+	outline: 0;
+}
+
+.dt-list-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	cursor: pointer;
+	white-space: nowrap;
+	outline: 0;
+}
+
+.dt-list-item.dt-hover {
+	background: var(--dt-hover-bg);
+}
+
+.dt-list-item.dt-selected {
+	background: var(--dt-active-bg);
+}
+
+.dt-list-item:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--dt-accent);
+}
+
+.dt-list-item[aria-disabled='true'] {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.dt-list-label {
+	flex: 1 1 auto;
+}
+
+.dt-list-hint {
+	color: var(--dt-muted);
+	font-size: 12px;
+}
+
+.dt-list-sep {
+	height: 1px;
+	margin: 4px 0;
+	background: var(--dt-border);
+}
+
+/* Prévia dos formatos (Título 1 já formatado etc.) */
+.dt-list-preview > * {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-family: inherit;
+	line-height: 1.25;
+}
+
+.dt-list-preview h1 { font-size: 1.9em; font-weight: 700; }
+.dt-list-preview h2 { font-size: 1.6em; font-weight: 700; }
+.dt-list-preview h3 { font-size: 1.35em; font-weight: 700; }
+.dt-list-preview h4 { font-size: 1.15em; font-weight: 700; }
+.dt-list-preview h5 { font-size: 1em; font-weight: 700; }
+.dt-list-preview h6 { font-size: 0.875em; font-weight: 700; }
+
+.dt-list-preview blockquote {
+	padding-left: 8px;
+	border-left: 3px solid var(--dt-border);
+	color: var(--dt-muted);
+	font-style: italic;
+}
+
+.dt-list-preview pre {
+	font-family: Consolas, Monaco, monospace;
+}
+
+/* ---- Menu de contexto ---- */
+.dt-context-menu .dt-list {
+	min-width: 180px;
+}
+
+/* ---- Mensagens ---- */
+.dt-messages {
+	position: absolute;
+	right: 10px;
+	bottom: 10px;
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 6px;
+	max-width: calc(100% - 20px);
+	pointer-events: none;
+}
+
+.dt-message {
+	max-width: 360px;
+	padding: 8px 12px;
+	border: 1px solid var(--dt-border);
+	border-left: 4px solid var(--dt-accent);
+	border-radius: 4px;
+	background: var(--dt-bg);
+	box-shadow: var(--dt-shadow);
+	cursor: pointer;
+	pointer-events: auto;
+	animation: dt-message-in 0.18s ease-out;
+	transition: opacity 0.2s, transform 0.2s;
+}
+
+.dt-message-success { border-left-color: var(--dt-success); }
+.dt-message-error { border-left-color: var(--dt-danger); }
+.dt-message-warning { border-left-color: var(--dt-warning); }
+
+.dt-message-out {
+	opacity: 0;
+	transform: translateY(6px);
+}
+
+@keyframes dt-message-in {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: none; }
+}
+
+/* ---- Barra de status ---- */
+.dt-statusbar-left,
+.dt-statusbar-right {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.dt-statusbar-right {
+	margin-left: auto;
+}
+
+/* Somente leitura: botões ficam visíveis mas desativados (exceto allowCommandsInReadOnly) */
+.dt-disabled .dt-toolbar-wrap {
+	opacity: 0.8;
+}

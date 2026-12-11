@@ -1,0 +1,17 @@
+{
+  "name": "dtext-editor",
+  "version": "1.0.0",
+  "description": "Editor WYSIWYG em JavaScript puro (sem dependências) para CMS de notícias, com integração PHP.",
+  "main": "dist/dtext.js",
+  "style": "dist/dtext.css",
+  "files": ["dist", "php/dtext.php", "php/dtext-sanitize.php", "php/upload-imagem.php", "php/upload-arquivo.php", "LICENSE", "README.md"],
+  "scripts": {
+    "build": "node tools/build.js",
+    "build:min": "node tools/build.js --minify",
+    "start": "node tools/serve.js 8080"
+  },
+  "keywords": ["wysiwyg", "editor", "rich-text", "contenteditable", "cms", "php", "pt-br"],
+  "author": "Danilo Tomaz",
+  "license": "MIT",
+  "browserslist": ["defaults", "not ie 11"]
+}

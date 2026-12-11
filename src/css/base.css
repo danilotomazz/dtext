@@ -1,0 +1,240 @@
+/*
+ * DText — estilos base.
+ * Todas as classes usam o prefixo .dt- para não colidir com o CSS do CMS.
+ * Personalize pelas variáveis --dt-* (no :root ou em .dt-container).
+ */
+
+.dt-container,
+.dt-box {
+	--dt-bg: #ffffff;
+	--dt-color: #1f2328;
+	--dt-muted: #6b7280;
+	--dt-border: #d0d4da;
+	--dt-border-focus: #2563eb;
+	--dt-panel-bg: #f6f7f9;
+	--dt-hover-bg: #e8ebef;
+	--dt-active-bg: #dbe4f3;
+	--dt-accent: #2563eb;
+	--dt-accent-contrast: #ffffff;
+	--dt-danger: #dc2626;
+	--dt-shadow: 0 6px 20px rgba(15, 23, 42, 0.15);
+	--dt-radius: 6px;
+	--dt-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--dt-font-size: 14px;
+	--dt-content-font: inherit;
+	--dt-content-font-size: 16px;
+	--dt-content-padding: 12px 16px;
+	--dt-icon-size: 18px;
+	--dt-z: 10000;
+}
+
+.dt-container {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	max-width: 100%;
+	border: 1px solid var(--dt-border);
+	border-radius: var(--dt-radius);
+	background: var(--dt-bg);
+	color: var(--dt-color);
+	font-family: var(--dt-font);
+	font-size: var(--dt-font-size);
+	line-height: 1.4;
+	text-align: left;
+}
+
+.dt-container *,
+.dt-container *::before,
+.dt-container *::after,
+.dt-box,
+.dt-box *,
+.dt-box *::before,
+.dt-box *::after {
+	box-sizing: border-box;
+}
+
+/* Caixas flutuantes (popup, diálogo, menu) ficam no <body>, fora do .dt-container */
+.dt-box {
+	color: var(--dt-color);
+	font-family: var(--dt-font);
+	font-size: var(--dt-font-size);
+	line-height: 1.4;
+	text-align: left;
+}
+
+.dt-container.dt-focused {
+	border-color: var(--dt-border-focus);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--dt-border-focus) 20%, transparent);
+}
+
+/* ---- Tema escuro ---- */
+.dt-container.dt-theme-dark,
+.dt-box.dt-theme-dark {
+	--dt-bg: #1e2127;
+	--dt-color: #e6e8eb;
+	--dt-muted: #9aa1ab;
+	--dt-border: #3a3f48;
+	--dt-border-focus: #60a5fa;
+	--dt-panel-bg: #262a31;
+	--dt-hover-bg: #323741;
+	--dt-active-bg: #2f3d55;
+	--dt-accent: #60a5fa;
+	--dt-accent-contrast: #0b1220;
+	--dt-danger: #f87171;
+	--dt-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+	.dt-container.dt-theme-auto,
+	.dt-box.dt-theme-auto {
+		--dt-bg: #1e2127;
+		--dt-color: #e6e8eb;
+		--dt-muted: #9aa1ab;
+		--dt-border: #3a3f48;
+		--dt-border-focus: #60a5fa;
+		--dt-panel-bg: #262a31;
+		--dt-hover-bg: #323741;
+		--dt-active-bg: #2f3d55;
+		--dt-accent: #60a5fa;
+		--dt-accent-contrast: #0b1220;
+		--dt-danger: #f87171;
+		--dt-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+	}
+}
+
+/* ---- Partes ---- */
+.dt-toolbar-wrap {
+	border-bottom: 1px solid var(--dt-border);
+	background: var(--dt-panel-bg);
+	border-radius: var(--dt-radius) var(--dt-radius) 0 0;
+}
+
+.dt-workplace {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+}
+
+.dt-fixed-height .dt-workplace {
+	height: 0; /* com flex: 1, ocupa o restante da altura fixa */
+}
+
+.dt-statusbar {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 24px;
+	padding: 2px 10px;
+	border-top: 1px solid var(--dt-border);
+	background: var(--dt-panel-bg);
+	color: var(--dt-muted);
+	font-size: 12px;
+	border-radius: 0 0 var(--dt-radius) var(--dt-radius);
+}
+
+.dt-toolbar-wrap:empty,
+.dt-statusbar:empty,
+.dt-hidden {
+	display: none !important;
+}
+
+/* ---- Área editável ---- */
+.dt-wysiwyg {
+	flex: 1 0 auto; /* ocupa toda a área, então clicar no espaço vazio também foca */
+	padding: var(--dt-content-padding);
+	outline: 0;
+	font-family: var(--dt-content-font);
+	font-size: var(--dt-content-font-size);
+	line-height: 1.6;
+	overflow-wrap: break-word;
+	cursor: text;
+}
+
+.dt-wysiwyg > :first-child {
+	margin-top: 0;
+}
+
+.dt-wysiwyg > :last-child {
+	margin-bottom: 0;
+}
+
+.dt-wysiwyg p {
+	margin: 0 0 0.8em;
+}
+
+.dt-wysiwyg img,
+.dt-wysiwyg video,
+.dt-wysiwyg iframe {
+	max-width: 100%;
+}
+
+.dt-wysiwyg img {
+	height: auto;
+}
+
+.dt-wysiwyg table {
+	border-collapse: collapse;
+	width: 100%;
+	margin: 0 0 0.8em;
+}
+
+.dt-wysiwyg td,
+.dt-wysiwyg th {
+	min-width: 2em;
+	padding: 4px 8px;
+	border: 1px solid var(--dt-border);
+	vertical-align: top;
+}
+
+.dt-wysiwyg blockquote {
+	margin: 0 0 0.8em;
+	padding: 0.2em 1em;
+	border-left: 4px solid var(--dt-border);
+	color: var(--dt-muted);
+}
+
+.dt-wysiwyg pre {
+	padding: 0.6em 0.8em;
+	border-radius: 4px;
+	background: var(--dt-panel-bg);
+	white-space: pre-wrap;
+	font-family: Consolas, Monaco, monospace;
+}
+
+.dt-wysiwyg a {
+	color: var(--dt-accent);
+}
+
+/* ---- Estados ---- */
+.dt-readonly .dt-wysiwyg {
+	cursor: default;
+}
+
+.dt-disabled {
+	opacity: 0.6;
+}
+
+.dt-disabled .dt-wysiwyg,
+.dt-disabled .dt-toolbar-wrap {
+	pointer-events: none;
+}
+
+/* ---- Ícones ---- */
+.dt-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--dt-icon-size);
+	height: var(--dt-icon-size);
+	line-height: 0;
+}
+
+.dt-icon svg {
+	width: 100%;
+	height: 100%;
+	fill: currentColor;
+}

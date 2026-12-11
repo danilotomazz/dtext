@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>DText — exemplo</title>
+	<script src="dev-loader.js" data-base="../src/"></script>
+	<style>
+		body { font-family: system-ui, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; color: #1f2328; }
+		.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+		.actions button { padding: 6px 12px; cursor: pointer; }
+		pre { background: #f6f7f9; border: 1px solid #d0d4da; border-radius: 6px; padding: 10px; white-space: pre-wrap; word-break: break-all; max-height: 220px; overflow: auto; }
+		h2 { font-size: 16px; margin-top: 24px; }
+	</style>
+</head>
+<body>
+	<h1>DText — fase 0</h1>
+	<p>Núcleo do editor: área editável, sincronização com o <code>&lt;textarea&gt;</code>, eventos, idiomas e plugins.
+		A barra de ferramentas chega na fase 2.</p>
+
+	<form id="form" onsubmit="event.preventDefault(); mostrarEnvio();">
+		<textarea id="conteudo" name="conteudo"><h2>Olá, DText!</h2><p>Este texto veio do <strong>textarea</strong>. Edite à vontade.</p><p>Use <em>Ctrl+B</em> ou <em>Ctrl+I</em>.</p></textarea>
+
+		<div class="actions">
+			<button type="submit">Simular envio do formulário</button>
+			<button type="button" id="btn-readonly">Somente leitura: não</button>
+			<button type="button" id="btn-tema">Tema: claro</button>
+			<button type="button" id="btn-destroy">Destruir editor</button>
+			<button type="button" id="btn-set">Definir valor via API</button>
+			<button type="button" id="btn-idioma">Idioma: pt_br</button>
+		</div>
+	</form>
+
+	<h2>Valor do textarea (o que o PHP receberia)</h2>
+	<pre id="saida"></pre>
+
+	<h2>Eventos</h2>
+	<pre id="log"></pre>
+
+	<script>
+		// Plugin de demonstração: conta as alterações e mostra na barra de status
+		DText.plugins.add('contador-demo', function (editor) {
+			var span = DText.dom.create('span', null, '');
+			editor.statusbar.appendChild(span);
+			var n = 0;
+			editor.events.on('change.contadorDemo', function () {
+				n++;
+				span.textContent = 'Alterações: ' + n;
+			});
+			span.textContent = 'Alterações: 0';
+			return function () {
+				editor.events.off('.contadorDemo');
+				span.remove();
+			};
+		});
+
+		var opcoes = {
+			language: 'pt_br',
+			minHeight: 220,
+			events: {
+				change: function (novo) {
+					log('change (' + novo.length + ' caracteres)');
+				},
+				focus: function () { log('focus'); },
+				blur: function () { log('blur'); }
+			}
+		};
+
+		var editor = DText.make('#conteudo', opcoes);
+		var textarea = document.getElementById('conteudo');
+
+		function log(msg) {
+			var el = document.getElementById('log');
+			el.textContent = new Date().toLocaleTimeString() + '  ' + msg + '\n' + el.textContent;
+		}
+		function atualizarSaida() {
+			document.getElementById('saida').textContent = textarea.value;
+		}
+		textarea.addEventListener('change', atualizarSaida);
+		atualizarSaida();
+
+		function mostrarEnvio() {
+			atualizarSaida();
+			log('submit → $_POST["conteudo"] com ' + textarea.value.length + ' caracteres');
+		}
+
+		document.getElementById('btn-readonly').onclick = function () {
+			editor.setReadOnly(!editor.isReadOnly);
+			this.textContent = 'Somente leitura: ' + (editor.isReadOnly ? 'sim' : 'não');
+		};
+
+		document.getElementById('btn-tema').onclick = function () {
+			var escuro = editor.container.classList.toggle('dt-theme-dark');
+			editor.container.classList.toggle('dt-theme-default', !escuro);
+			this.textContent = 'Tema: ' + (escuro ? 'escuro' : 'claro');
+		};
+
+		document.getElementById('btn-destroy').onclick = function () {
+			if (editor && !editor.isDestroyed) {
+				editor.destroy();
+				this.textContent = 'Recriar editor';
+				log('destroy — textarea original visível');
+			} else {
+				editor = DText.make('#conteudo', opcoes);
+				this.textContent = 'Destruir editor';
+				log('editor recriado');
+			}
+		};
+
+		document.getElementById('btn-set').onclick = function () {
+			editor.value = '<p>Valor definido por <strong>editor.value</strong> às ' + new Date().toLocaleTimeString() + '.</p>';
+		};
+
+		document.getElementById('btn-idioma').onclick = function () {
+			var novo = editor.language === 'pt_br' ? 'en' : 'pt_br';
+			editor.destroy();
+			opcoes.language = novo;
+			editor = DText.make('#conteudo', opcoes);
+			this.textContent = 'Idioma: ' + novo;
+			log('idioma: ' + novo + ' — i18n("Bold") = ' + editor.i18n('Bold'));
+		};
+	</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/*
+ * DText — diálogos (modal, alert/confirm/prompt).
+ */
+
+.dt-dialog-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: var(--dt-z);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(15, 23, 42, 0.35);
+}
+
+.dt-dialog {
+	display: flex;
+	flex-direction: column;
+	width: 480px;
+	max-width: calc(100vw - 32px);
+	max-height: calc(100vh - 32px);
+	border: 1px solid var(--dt-border);
+	border-radius: var(--dt-radius);
+	background: var(--dt-bg);
+	box-shadow: var(--dt-shadow);
+	outline: 0;
+	animation: dt-dialog-in 0.15s ease-out;
+}
+
+@keyframes dt-dialog-in {
+	from { opacity: 0; transform: translateY(-8px); }
+	to { opacity: 1; transform: none; }
+}
+
+.dt-dialog-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 6px 6px 16px;
+	border-bottom: 1px solid var(--dt-border);
+	background: var(--dt-panel-bg);
+	border-radius: var(--dt-radius) var(--dt-radius) 0 0;
+	user-select: none;
+}
+
+.dt-dialog-header.dt-draggable {
+	cursor: move;
+	touch-action: none;
+}
+
+.dt-dialog-title {
+	flex: 1 1 auto;
+	overflow: hidden;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.dt-dialog-close {
+	cursor: pointer;
+}
+
+.dt-dialog-body {
+	flex: 1 1 auto;
+	overflow: auto;
+	padding: 16px;
+}
+
+.dt-dialog-message {
+	white-space: pre-wrap;
+}
+
+.dt-dialog-message + .dt-input {
+	width: 100%;
+	margin-top: 10px;
+}
+
+.dt-dialog-footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 10px 16px;
+	border-top: 1px solid var(--dt-border);
+}

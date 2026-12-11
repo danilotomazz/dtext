@@ -1,0 +1,224 @@
+/*
+ * DText — formulários, abas e seletor de cor.
+ */
+
+.dt-form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+}
+
+.dt-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.dt-label {
+	color: var(--dt-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.dt-hint {
+	color: var(--dt-muted);
+	font-size: 12px;
+}
+
+.dt-input {
+	width: 100%;
+	min-height: 32px;
+	padding: 4px 8px;
+	border: 1px solid var(--dt-border);
+	border-radius: 4px;
+	background: var(--dt-bg);
+	color: var(--dt-color);
+	font: inherit;
+}
+
+.dt-input:focus {
+	border-color: var(--dt-accent);
+	outline: 0;
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--dt-accent) 25%, transparent);
+}
+
+.dt-input.dt-invalid {
+	border-color: var(--dt-danger);
+}
+
+.dt-textarea {
+	resize: vertical;
+}
+
+.dt-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+}
+
+.dt-checkbox {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: var(--dt-accent);
+}
+
+/* Número com − e + */
+.dt-number {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.dt-number-input {
+	width: 64px;
+	text-align: center;
+	-moz-appearance: textfield;
+}
+
+.dt-number-input::-webkit-inner-spin-button,
+.dt-number-input::-webkit-outer-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+.dt-number-btn {
+	border: 1px solid var(--dt-border);
+}
+
+.dt-unit {
+	margin-left: 4px;
+	color: var(--dt-muted);
+}
+
+/* Slider */
+.dt-slider-box {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.dt-slider {
+	flex: 1 1 auto;
+	accent-color: var(--dt-accent);
+}
+
+.dt-slider-value {
+	min-width: 3em;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---- Abas ---- */
+.dt-tabs-bar {
+	display: flex;
+	gap: 2px;
+	border-bottom: 1px solid var(--dt-border);
+}
+
+.dt-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: -1px;
+	padding: 6px 12px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	color: var(--dt-muted);
+	font: inherit;
+	cursor: pointer;
+}
+
+.dt-tab:hover {
+	color: var(--dt-color);
+}
+
+.dt-tab.dt-active {
+	border-bottom-color: var(--dt-accent);
+	color: var(--dt-accent);
+}
+
+.dt-tab-panel {
+	padding-top: 10px;
+}
+
+/* ---- Seletor de cor ---- */
+.dt-color-picker {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 248px;
+	padding: 8px;
+}
+
+.dt-color-grid {
+	display: grid;
+	grid-template-columns: repeat(10, 1fr);
+	gap: 3px;
+}
+
+.dt-swatch {
+	width: 100%;
+	aspect-ratio: 1;
+	min-width: 0;
+	padding: 0;
+	border: 1px solid rgba(0, 0, 0, 0.15);
+	border-radius: 3px;
+	cursor: pointer;
+}
+
+.dt-swatch:hover {
+	transform: scale(1.15);
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.dt-swatch.dt-selected {
+	outline: 2px solid var(--dt-accent);
+	outline-offset: 1px;
+}
+
+.dt-color-title {
+	margin: 2px 0;
+	color: var(--dt-muted);
+	font-size: 12px;
+}
+
+.dt-color-custom {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-top: 2px;
+}
+
+.dt-color-native {
+	flex: 0 0 32px;
+	width: 32px;
+	height: 32px;
+	padding: 2px;
+	border: 1px solid var(--dt-border);
+	border-radius: 4px;
+	background: var(--dt-bg);
+	cursor: pointer;
+}
+
+.dt-color-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-family: Consolas, Monaco, monospace;
+}
+
+.dt-color-custom .dt-button {
+	padding: 4px 10px;
+}
+
+.dt-color-remove {
+	width: 100%;
+}
+
+.dt-color-remove .dt-icon {
+	width: 16px;
+	height: 16px;
+}
