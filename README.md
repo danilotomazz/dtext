@@ -4,8 +4,6 @@ Editor de texto **WYSIWYG** ("o que você vê é o que você obtém") para notí
 (sem jQuery, sem frameworks, sem dependências), com integração pronta para **PHP 7.4+**.
 A interface é em português (e inglês) e foi pensada para quem escreve notícias num CMS.
 
-### ▶ [Experimente no playground](https://danilotomazz.github.io/dtext/)
-
 Abra **https://danilotomazz.github.io/dtext/** e use o editor direto no navegador, sem instalar nada. A página traz uma
 notícia de exemplo para editar e explica cada recurso, com botões que colocam exemplos prontos no editor.
 
@@ -125,17 +123,17 @@ Para usar, só a pasta **`dist/`** é necessária (e a pasta `php/`, se o site f
 ### 2. Usar numa página HTML
 
 ```html
-<link rel="stylesheet" href="/assets/dtext/dist/dtext.css">
+<link rel="stylesheet" href="/assets/dtext/dist/dtext.css" />
 <script src="/assets/dtext/dist/dtext.js"></script>
 
 <textarea id="conteudo" name="conteudo"><p>Texto inicial</p></textarea>
 
 <script>
-  var editor = DText.make('#conteudo', {
-    language: 'pt_br',
+  var editor = DText.make("#conteudo", {
+    language: "pt_br",
     minHeight: 400,
-    imageUploadUrl: '/assets/dtext/php/upload-imagem.php',   // opcional: envio de imagens
-    fileUploadUrl: '/assets/dtext/php/upload-arquivo.php'    // opcional: envio de PDF/ZIP
+    imageUploadUrl: "/assets/dtext/php/upload-imagem.php", // opcional: envio de imagens
+    fileUploadUrl: "/assets/dtext/php/upload-arquivo.php", // opcional: envio de PDF/ZIP
   });
 </script>
 ```
@@ -146,7 +144,10 @@ por código: `editor.value` / `editor.value = '<p>…</p>'`.
 Ou direto de uma CDN, sem baixar nada (troque a versão, se quiser outra):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/danilotomazz/dtext@v1.0.0/dist/dtext.css">
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/gh/danilotomazz/dtext@v1.0.0/dist/dtext.css"
+/>
 <script src="https://cdn.jsdelivr.net/gh/danilotomazz/dtext@v1.0.0/dist/dtext.js"></script>
 ```
 
@@ -188,10 +189,10 @@ As imagens, colunas, caixas de destaque etc. já saem com estilos embutidos e ap
 
 ## Envio de imagens e arquivos
 
-| Arquivo | Opção do editor | Recebe | Responde |
-|---|---|---|---|
-| `php/upload-imagem.php` | `imageUploadUrl` | JPG, PNG, GIF, WebP (campo `file`) | `{"url", "thumb", "width", "height"}` |
-| `php/upload-arquivo.php` | `fileUploadUrl` | PDF e ZIP (campo `file`) | `{"url", "size"}` |
+| Arquivo                  | Opção do editor  | Recebe                             | Responde                              |
+| ------------------------ | ---------------- | ---------------------------------- | ------------------------------------- |
+| `php/upload-imagem.php`  | `imageUploadUrl` | JPG, PNG, GIF, WebP (campo `file`) | `{"url", "thumb", "width", "height"}` |
+| `php/upload-arquivo.php` | `fileUploadUrl`  | PDF e ZIP (campo `file`)           | `{"url", "size"}`                     |
 
 Os dois conferem o conteúdo real do arquivo (não só a extensão), criam nomes novos em pastas `ano/mês`, e o de imagens
 regrava a foto (corrige a rotação de celular, reduz para no máximo 2560 px, remove metadados) e cria uma miniatura.
@@ -203,38 +204,38 @@ Se o CMS já tem um gerenciador de imagens próprio, use a opção `imageBrowser
 
 ## Principais opções
 
-| Opção | Padrão | Descrição |
-|---|---|---|
-| `language` | `'auto'` | idioma do navegador; `'pt_br'` ou `'en'` para fixar |
-| `theme` | `'default'` | `'dark'` (escuro) ou `'auto'` (segue o sistema) |
-| `height` / `minHeight` / `maxHeight` | — | altura da área de texto |
-| `buttons` | (todos) | lista dos botões da barra; `'|'` separa grupos e `'\n'` quebra a linha |
-| `placeholder` | `'Type something'` | texto que aparece com o editor vazio |
-| `readonly` | `false` | somente leitura |
-| `preview` | — | `{css: [...], style, template}` para visualizar com o layout do site (ver `examples/site-preview.js`) |
-| `imageUploadUrl` / `imageUpload` | — | envio de imagens (URL do PHP ou função própria) |
-| `imageMaxWidth` | `1920` | fotos maiores são reduzidas no navegador antes do envio |
-| `fileUploadUrl` | — | envio de PDF/ZIP |
-| `limitChars` / `limitWords` | — | limite de tamanho do texto |
-| `pasteMode` | `'ask'` | colar de sites: `'ask'`, `'keep'`, `'clean'` ou `'text'` |
-| `toolbarInline` | `true` | barra flutuante ao selecionar texto |
+| Opção                                | Padrão             | Descrição                                                                                             |
+| ------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `language`                           | `'auto'`           | idioma do navegador; `'pt_br'` ou `'en'` para fixar                                                   |
+| `theme`                              | `'default'`        | `'dark'` (escuro) ou `'auto'` (segue o sistema)                                                       |
+| `height` / `minHeight` / `maxHeight` | —                  | altura da área de texto                                                                               |
+| `buttons`                            | (todos)            | lista dos botões da barra; `'                                                                         | '`separa grupos e`'\n'` quebra a linha |
+| `placeholder`                        | `'Type something'` | texto que aparece com o editor vazio                                                                  |
+| `readonly`                           | `false`            | somente leitura                                                                                       |
+| `preview`                            | —                  | `{css: [...], style, template}` para visualizar com o layout do site (ver `examples/site-preview.js`) |
+| `imageUploadUrl` / `imageUpload`     | —                  | envio de imagens (URL do PHP ou função própria)                                                       |
+| `imageMaxWidth`                      | `1920`             | fotos maiores são reduzidas no navegador antes do envio                                               |
+| `fileUploadUrl`                      | —                  | envio de PDF/ZIP                                                                                      |
+| `limitChars` / `limitWords`          | —                  | limite de tamanho do texto                                                                            |
+| `pasteMode`                          | `'ask'`            | colar de sites: `'ask'`, `'keep'`, `'clean'` ou `'text'`                                              |
+| `toolbarInline`                      | `true`             | barra flutuante ao selecionar texto                                                                   |
 
 A lista completa de opções, comandos e eventos aparece no **playground** (abaixo), em "Opções do editor" e "Comandos registrados";
 cada arquivo em `src/plugins/` também começa com a documentação do recurso.
 
 ## Atalhos
 
-| Atalho | Ação |
-|---|---|
-| Ctrl+B / Ctrl+I / Ctrl+U | negrito / itálico / sublinhado |
-| Ctrl+K | inserir link |
-| Ctrl+Z / Ctrl+Y | desfazer / refazer |
-| Ctrl+F / Ctrl+H | buscar / substituir |
-| Ctrl+Shift+V | colar só o texto |
-| Ctrl+Shift+U | código-fonte |
-| Ctrl+Shift+F | tela cheia |
-| Ctrl+P | imprimir |
-| Tab / Shift+Tab | aumentar / diminuir nível da lista; próxima célula da tabela |
+| Atalho                   | Ação                                                         |
+| ------------------------ | ------------------------------------------------------------ |
+| Ctrl+B / Ctrl+I / Ctrl+U | negrito / itálico / sublinhado                               |
+| Ctrl+K                   | inserir link                                                 |
+| Ctrl+Z / Ctrl+Y          | desfazer / refazer                                           |
+| Ctrl+F / Ctrl+H          | buscar / substituir                                          |
+| Ctrl+Shift+V             | colar só o texto                                             |
+| Ctrl+Shift+U             | código-fonte                                                 |
+| Ctrl+Shift+F             | tela cheia                                                   |
+| Ctrl+P                   | imprimir                                                     |
+| Tab / Shift+Tab          | aumentar / diminuir nível da lista; próxima célula da tabela |
 
 ## Desenvolvimento
 
