@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Editor de notícias — DText</title>
+	<meta name="description" content="Formulário de notícias com o DText, como num CMS: crie, edite, programe e publique.">
+	<link rel="stylesheet" href="dist/dtext.css">
+	<link rel="stylesheet" href="site/site.css">
+</head>
+<body>
+	<header class="top">
+		<div class="wrap">
+			<a class="brand" href="index.html"><span class="brand-logo" aria-hidden="true">D</span> DText <small id="ver">v1.0.0</small></a>
+			<button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+			<nav class="menu" aria-label="Principal">
+				<a href="index.html">Playground</a>
+				<a href="index.html#recursos">Recursos</a>
+				<a href="index.html#atalhos">Atalhos</a>
+				<a href="index.html#instalar">Instalar</a>
+				<span class="sep"></span>
+				<a href="utilizacao.html" aria-current="page">Utilização</a>
+				<a href="noticias.html">Notícias</a>
+				<span class="sep"></span>
+				<a class="gh" href="https://github.com/danilotomazz/dtext"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+			</nav>
+		</div>
+	</header>
+
+	<main class="wrap">
+		<div class="page-head">
+			<h1 id="titulo">Editor de notícias</h1>
+			<p>Um formulário como o de um CMS, com o DText no campo Descrição. O que você salvar aparece na página <a href="noticias.html">Notícias</a> e fica guardado só neste navegador.</p>
+		</div>
+
+		<div class="notice" id="aviso" role="status" hidden></div>
+
+		<form id="form" novalidate>
+			<div class="field" id="f-assunto">
+				<div class="label-row"><label for="assunto">Assunto</label><span class="count" data-for="assunto"></span></div>
+				<input class="input" id="assunto" maxlength="70" autocomplete="off">
+				<p class="err">Escreva o assunto da notícia.</p>
+			</div>
+
+			<div class="field">
+				<div class="label-row"><label for="resumo">Resumo</label><span class="count" data-for="resumo"></span></div>
+				<textarea class="input" id="resumo" maxlength="370" rows="2"></textarea>
+			</div>
+
+			<div class="field" id="f-inclusao">
+				<label for="inclusao">Data de inclusão</label>
+				<input class="input short" id="inclusao" type="date">
+				<p class="err">Informe a data de inclusão.</p>
+			</div>
+
+			<div class="field half">
+				<label for="categoria">Categorias</label>
+				<div class="tags" id="categorias">
+					<input id="categoria" placeholder="Busque as categorias" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="opcoes" aria-autocomplete="list">
+					<ul class="options" id="opcoes" role="listbox" hidden></ul>
+				</div>
+			</div>
+
+			<div class="field half">
+				<label for="publicacao">Data de publicação</label>
+				<p class="tip">Preencha só se quiser programar a notícia para uma data futura.</p>
+				<input class="input" id="publicacao" type="datetime-local">
+			</div>
+
+			<div class="field">
+				<span class="label">Imagem de capa</span>
+				<p class="tip">Aparece no card da página Notícias. Sem capa, o card usa a primeira imagem do texto.</p>
+				<div class="cover">
+					<div class="cover-img" id="capa-img">Sem capa</div>
+					<div class="cover-actions">
+						<button type="button" class="btn" id="capa-enviar">Escolher imagem</button>
+						<button type="button" class="btn danger" id="capa-remover" hidden>Remover</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="field" id="f-descricao">
+				<label for="descricao">Descrição</label>
+				<textarea id="descricao" name="descricao"></textarea>
+				<p class="err">Escreva o texto da notícia.</p>
+			</div>
+
+			<div class="form-actions">
+				<button type="submit" class="btn primary big" id="salvar">Salvar notícia</button>
+				<button type="button" class="btn big" id="limpar">Limpar formulário</button>
+			</div>
+		</form>
+
+		<section class="manage" id="cadastradas">
+			<h2>Notícias cadastradas</h2>
+			<ul class="rows" id="lista"></ul>
+			<div class="empty" id="vazio" hidden>
+				<p>Nenhuma notícia cadastrada. Preencha o formulário acima ou recoloque os exemplos.</p>
+				<button type="button" class="btn" id="exemplos">Recolocar exemplos</button>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<div class="wrap">
+			<span>DText — idealizado por <b>Danilo Tomaz</b>. Licença MIT.</span>
+			<span><a href="https://github.com/danilotomazz/dtext">github.com/danilotomazz/dtext</a></span>
+		</div>
+	</footer>
+
+	<script src="site/site.js"></script>
+	<script src="site/noticias-exemplo.js"></script>
+	<script src="site/noticias-store.js"></script>
+	<script src="dist/dtext.js"></script>
+	<script src="examples/fake-uploader.js"></script>
+	<script src="site/utilizacao.js"></script>
+</body>
+</html>

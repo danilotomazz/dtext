@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Notícias — DText</title>
+	<meta name="description" content="Notícias cadastradas com o DText.">
+	<link rel="stylesheet" href="site/site.css">
+</head>
+<body>
+	<header class="top">
+		<div class="wrap">
+			<a class="brand" href="index.html"><span class="brand-logo" aria-hidden="true">D</span> DText <small id="ver">v1.0.0</small></a>
+			<button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+			<nav class="menu" aria-label="Principal">
+				<a href="index.html">Playground</a>
+				<a href="index.html#recursos">Recursos</a>
+				<a href="index.html#atalhos">Atalhos</a>
+				<a href="index.html#instalar">Instalar</a>
+				<span class="sep"></span>
+				<a href="utilizacao.html">Utilização</a>
+				<a href="noticias.html" aria-current="page">Notícias</a>
+				<span class="sep"></span>
+				<a class="gh" href="https://github.com/danilotomazz/dtext"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+			</nav>
+		</div>
+	</header>
+
+	<main class="wrap">
+		<div class="page-head">
+			<h1>Notícias</h1>
+		</div>
+		<ul class="news" id="noticias"></ul>
+		<div class="empty" id="vazio" hidden>
+			<p>Nenhuma notícia publicada ainda.</p>
+			<a class="btn primary" href="utilizacao.html">Escrever notícia</a>
+		</div>
+	</main>
+
+	<footer>
+		<div class="wrap">
+			<span>DText — idealizado por <b>Danilo Tomaz</b>. Licença MIT.</span>
+			<span><a href="https://github.com/danilotomazz/dtext">github.com/danilotomazz/dtext</a></span>
+		</div>
+	</footer>
+
+	<script src="site/site.js"></script>
+	<script src="site/noticias-exemplo.js"></script>
+	<script src="site/noticias-store.js"></script>
+	<script>
+	(function () {
+		'use strict';
+		var S = NoticiasStore;
+		var box = document.getElementById('noticias');
+		var vazio = document.getElementById('vazio');
+		var GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>';
+
+		var el = function (tag, attrs, children) {
+			var e = document.createElement(tag);
+			Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+			(Array.isArray(children) ? children : [children]).forEach(function (c) {
+				if (c) { e.append(c); }
+			});
+			return e;
+		};
+
+		var render = function () {
+			S.list().then(function (all) {
+				var list = all.filter(function (n) { return !S.isScheduled(n); });
+				box.replaceChildren.apply(box, list.map(function (n) {
+					var capa = S.cover(n);
+					var editar = el('a', { class: 'news-edit', href: 'utilizacao.html?editar=' + encodeURIComponent(n.id), title: 'Editar notícia', 'aria-label': 'Editar notícia: ' + n.assunto });
+					editar.innerHTML = GEAR;
+					return el('li', {}, [el('a', { class: 'news-link', href: 'noticia.html?id=' + encodeURIComponent(n.id), target: '_blank', rel: 'noopener' }, [
+						el('span', { class: 'news-img' }, capa && el('img', { src: capa.url, alt: capa.alt || '', loading: 'lazy' })),
+						el('h2', {}, n.assunto),
+						n.resumo && el('p', {}, n.resumo),
+						el('time', { datetime: n.publicacao || n.inclusao }, S.dateText(n))
+					]), editar]);
+				}));
+				vazio.hidden = list.length > 0;
+			}).catch(function () {
+				vazio.hidden = false;
+				vazio.firstElementChild.textContent = 'Não foi possível ler as notícias guardadas neste navegador. No modo anônimo ou com dados de sites bloqueados, elas não ficam disponíveis.';
+			});
+		};
+		render();
+		// voltou para esta aba depois de publicar em outra
+		document.addEventListener('visibilitychange', function () {
+			if (!document.hidden) { render(); }
+		});
+	})();
+	</script>
+</body>
+</html>

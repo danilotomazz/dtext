@@ -6,29 +6,8 @@
 	<title>DText — editor de texto para notícias</title>
 	<meta name="description" content="DText: editor WYSIWYG em JavaScript puro, sem dependências, com integração PHP. Experimente direto no navegador.">
 	<link rel="stylesheet" href="dist/dtext.css">
+	<link rel="stylesheet" href="site/site.css">
 	<style>
-		:root {
-			--ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --soft: #f8fafc;
-			--accent: #4f46e5; --accent-soft: #eef2ff; --radius: 14px;
-		}
-		* { box-sizing: border-box; }
-		html { scroll-behavior: smooth; }
-		body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
-		a { color: var(--accent); }
-		.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-
-		/* topo */
-		.top { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.85); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-		.top .wrap { display: flex; align-items: center; gap: 18px; height: 58px; }
-		.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; }
-		.brand-logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 16px; }
-		.badge { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
-		.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 14px; }
-		.top nav a { color: var(--muted); text-decoration: none; }
-		.top nav a:hover { color: var(--ink); }
-		.gh { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: var(--ink); color: #fff !important; }
-		.gh svg { width: 16px; height: 16px; fill: currentColor; }
-
 		/* abertura + editor */
 		.hero { padding-top: 36px; padding-bottom: 12px; }
 		.hero h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 38px); line-height: 1.15; letter-spacing: -.02em; }
@@ -37,10 +16,6 @@
 		.editor-card .dt-container { border: 0; border-radius: 0; }
 		.editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--soft); font-size: 13px; }
 		.editor-actions .hint { color: var(--muted); margin-right: auto; }
-		.btn { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
-		.btn:hover { border-color: #cbd5e1; background: #f1f5f9; }
-		.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-		.btn.primary:hover { background: #4338ca; }
 		.html-out { display: none; margin: 0; padding: 14px; max-height: 320px; overflow: auto; background: #0f172a; color: #e2e8f0; font: 12.5px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
 		.html-out.open { display: block; }
 
@@ -73,11 +48,7 @@
 		table.keys td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
 		table.keys td:first-child { white-space: nowrap; width: 1%; }
 
-		footer { margin-top: 64px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-		footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
-
 		@media (max-width: 700px) {
-			.top nav a:not(.gh) { display: none; }
 			.hero { padding-top: 22px; }
 		}
 	</style>
@@ -85,11 +56,17 @@
 <body>
 	<header class="top">
 		<div class="wrap">
-			<a class="brand" href="#"><span class="brand-logo">D</span> DText <span class="badge" id="ver">v1.0.0</span></a>
-			<nav>
+			<a class="brand" href="index.html"><span class="brand-logo" aria-hidden="true">D</span> DText <small id="ver">v1.0.0</small></a>
+			<button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+			<nav class="menu" aria-label="Principal">
+				<a href="index.html" aria-current="page">Playground</a>
 				<a href="#recursos">Recursos</a>
 				<a href="#atalhos">Atalhos</a>
 				<a href="#instalar">Instalar</a>
+				<span class="sep"></span>
+				<a href="utilizacao.html">Utilização</a>
+				<a href="noticias.html">Notícias</a>
+				<span class="sep"></span>
 				<a class="gh" href="https://github.com/danilotomazz/dtext"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 			</nav>
 		</div>
@@ -98,7 +75,7 @@
 	<main>
 		<div class="hero wrap">
 			<h1>O editor de texto feito para quem escreve notícias</h1>
-			<p class="lead">JavaScript puro, sem dependências, com integração pronta para PHP. Experimente agora: o texto abaixo é editável, e todas as ferramentas da barra funcionam.</p>
+			<p class="lead">JavaScript puro, sem dependências, com integração pronta para PHP. Experimente agora: o texto abaixo é editável, e todas as ferramentas da barra funcionam. Para ver o editor dentro de um formulário de notícias, abra a página <a href="utilizacao.html">Utilização</a>.</p>
 
 			<div class="editor-card">
 				<textarea id="editor" name="conteudo"></textarea>
@@ -292,6 +269,7 @@ $html = dtext_sanitize($_POST['conteudo']);</pre>
 	<script src="dist/dtext.js"></script>
 	<script src="examples/fake-uploader.js"></script>
 	<script src="examples/site-preview.js"></script>
+	<script src="site/site.js"></script>
 	<script>
 	(function () {
 		'use strict';

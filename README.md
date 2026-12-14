@@ -12,6 +12,8 @@ notícia de exemplo para editar e explica cada recurso, com botões que colocam 
 ## Recursos
 
 Todos os recursos abaixo podem ser testados no [playground](https://danilotomazz.github.io/dtext/).
+Para ver o editor num formulário como o de um CMS, abra a página [Utilização](https://danilotomazz.github.io/dtext/utilizacao.html):
+o que você cadastra nela aparece em [Notícias](https://danilotomazz.github.io/dtext/noticias.html) (fica guardado só no seu navegador).
 
 ### Escrever e formatar
 
@@ -272,6 +274,7 @@ A pasta `php/tests/` é só para desenvolvimento: **não** a envie para o servid
 dist/        arquivos prontos para usar (dtext.js, dtext.css, dtext-gallery.js)
 src/         código-fonte: core/, ui/, plugins/, icons/, css/, langs/, public/
 php/         integração PHP: dtext.php, dtext-sanitize.php, upload-imagem.php, upload-arquivo.php
+site/        estilo e scripts das páginas de demonstração (index, utilizacao, noticias, noticia)
 examples/    playground, exemplo simples e exemplo de CMS em PHP
 tools/       servidor local e build multiplataforma
 ```
