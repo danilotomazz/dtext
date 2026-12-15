@@ -90,6 +90,9 @@ o que você cadastra nela aparece em [Notícias](https://danilotomazz.github.io/
 - **Código-fonte** — veja e edite o HTML formatado, com números de linha (`Ctrl+Shift+U`). Ao voltar para o editor,
   o código passa pela mesma limpeza de segurança.
 - **Tela cheia** — escreva sem distrações, com o texto numa coluna confortável de leitura (`Ctrl+Shift+F`, `Esc` sai).
+- **Modo de toque** — em celular e tablet os botões ficam maiores, a barra acompanha a rolagem e o botão "…" abre um painel
+  com o nome de cada ferramenta. Liga sozinho; use `touchMode: false` para desligar ou `true` para forçar. Se o site tem
+  cabeçalho fixo, informe a altura dele no CSS: `--dt-toolbar-top: 64px`.
 - **Visualizar** — veja a notícia como ficará publicada, no computador, tablet ou celular, com o CSS e a moldura do
   seu site. Também abre numa nova aba.
 - **Imprimir** — `Ctrl+P` imprime a notícia já arrumada para o papel: recolhidos abertos, galeria em miniaturas,

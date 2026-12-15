@@ -1,4 +1,4 @@
-/*! DText v1.0.0 | idealizado por Danilo Tomaz | MIT | gerado em 2026-12-11 12:19 */
+/*! DText v1.0.0 | idealizado por Danilo Tomaz | MIT | gerado em 2026-12-15 10:12 */
 /* ---- core/dtext.js ---- */
 /*!
  * DText — editor WYSIWYG em HTML, CSS e JavaScript puro.
@@ -705,6 +705,8 @@
 
 		/** Barra de ferramentas (desenhada a partir da fase 2) */
 		toolbar: true,
+		/** Modo de toque (botões de 44 px, painéis na parte de baixo): 'auto' liga em celular e tablet; true | false força */
+		touchMode: 'auto',
 		buttons: [],
 		removeButtons: [],
 		extraButtons: [],
@@ -2401,6 +2403,9 @@
 
 			this.language = DText.i18n.resolve(this.o.language, this.o.defaultLanguage);
 
+			/** Modo de toque ligado? (opção touchMode) */
+			this.isTouch = this.o.touchMode === 'auto' ? !!(this.win.matchMedia && this.win.matchMedia('(pointer: coarse)').matches) : !!this.o.touchMode;
+
 			this._buildDOM();
 			this._bindOptionEvents();
 
@@ -2437,7 +2442,7 @@
 
 			this.container = dom.create('div', {
 				id: this.id,
-				class: ['dt-container', 'dt-theme-' + o.theme, o.className].filter(Boolean).join(' '),
+				class: ['dt-container', 'dt-theme-' + o.theme, this.isTouch ? 'dt-touch' : '', o.className].filter(Boolean).join(' '),
 				dir: o.direction || null,
 				'data-dt-lang': this.language
 			}, null, doc);
@@ -2931,7 +2936,7 @@
 		 */
 		box: function (editor, className, tag) {
 			var el = dom.create(tag || 'div', {
-				class: ['dt-box', 'dt-theme-' + ui.theme(editor), className].filter(Boolean).join(' '),
+				class: ['dt-box', 'dt-theme-' + ui.theme(editor), editor.isTouch ? 'dt-touch' : '', className].filter(Boolean).join(' '),
 				dir: editor.o.direction || null,
 				'data-dt-editor': editor.id
 			}, null, editor.doc);
@@ -2983,6 +2988,9 @@
 			var win = el.ownerDocument.defaultView;
 			var vw = win.innerWidth;
 			var vh = win.innerHeight;
+			if (win.visualViewport && el.classList.contains('dt-touch')) {
+				vh = Math.min(vh, win.visualViewport.offsetTop + win.visualViewport.height); // não fica atrás do teclado
+			}
 			var gap = opts.offset === undefined ? 4 : opts.offset;
 			var margin = 8;
 			var parts = String(opts.placement || 'bottom-start').split('-');
@@ -3118,6 +3126,11 @@
 				}
 			}
 			this.button.appendChild(this.textEl);
+			if (editor.isTouch && tooltip) {
+				// nome visível no painel de ferramentas do modo de toque (sem o atalho de teclado)
+				this.label = tooltip.replace(/\s*\([^)]*\)$/, '').replace('/', '/\u200b'); // pode quebrar a linha depois da barra
+				this.button.appendChild(dom.create('span', { class: 'dt-btn-label', 'aria-hidden': 'true' }, this.label, doc));
+			}
 			this.el.appendChild(this.button);
 
 			if (opts.dropdown && !opts.split) {
@@ -3245,6 +3258,7 @@
  *
  * Opções de open(): placement, className, offset, onClose(popup), anchor (elemento que não conta como
  * "clique fora", ex.: o botão que abriu), parent (outro Popup — cliques nele não fecham este),
+ * sheet: 'Título' (no modo de toque, abre como painel na parte de baixo da tela), sheetActions: [nós do cabeçalho],
  * restoreSelection (padrão true: ao fechar, a seleção salva volta), focus (foca o 1º campo).
  *
  * Fecha com Esc, clique fora, quando o alvo some do documento ou o editor é destruído.
@@ -3289,6 +3303,11 @@
 
 			var el = this.el = ui.box(editor, ['dt-popup', opts.className].filter(Boolean).join(' '));
 			el.setAttribute('role', opts.role || 'dialog');
+			this.isSheet = !!(opts.sheet && editor.isTouch);
+			if (this.isSheet) {
+				el.classList.add('dt-sheet');
+				el.appendChild(this._sheetHeader());
+			}
 			this.body = dom.create('div', { class: 'dt-popup-content' }, null, editor.doc);
 			el.appendChild(this.body);
 			this.setContent(content);
@@ -3334,6 +3353,10 @@
 			};
 			listen(win, 'scroll', this._reposition, true);
 			listen(win, 'resize', this._reposition);
+			if (editor.isTouch && win.visualViewport) {
+				listen(win.visualViewport, 'resize', this._reposition); // teclado abriu ou fechou
+				listen(win.visualViewport, 'scroll', this._reposition);
+			}
 
 			this.isOpen = true;
 			this.update();
@@ -3374,7 +3397,36 @@
 				this.close();
 				return;
 			}
+			if (this.isSheet) {
+				this._placeSheet();
+				return;
+			}
 			ui.place(this.el, t, this.opts);
+		}
+
+		/** Cabeçalho do painel: título, ações e fechar */
+		_sheetHeader() {
+			var self = this;
+			var editor = this.editor;
+			var label = editor.i18n('Close');
+			var close = dom.create('button', { type: 'button', class: 'dt-btn dt-sheet-close', title: label, 'aria-label': label },
+				DText.icons.element('close', editor.doc), editor.doc);
+			close.addEventListener('click', function () {
+				self.close();
+			});
+			this.el.setAttribute('aria-label', this.opts.sheet);
+			return dom.create('div', { class: 'dt-sheet-header' },
+				[dom.create('div', { class: 'dt-sheet-title' }, this.opts.sheet, editor.doc)].concat(this.opts.sheetActions || [], close), editor.doc);
+		}
+
+		/** Painel encostado na base da área visível (acima do teclado, se estiver aberto) */
+		_placeSheet() {
+			var win = this.editor.win;
+			var vv = win.visualViewport;
+			var height = vv ? vv.height : win.innerHeight;
+			var bottom = vv ? win.innerHeight - vv.offsetTop - vv.height : 0;
+			this.el.style.bottom = Math.max(0, Math.round(bottom)) + 'px';
+			this.el.style.maxHeight = Math.round(height * 0.75) + 'px';
 		}
 
 		/** Clique dentro deste popup ou de um popup filho aberto */
@@ -3658,6 +3710,8 @@
  *     '|' separador · '\n' nova linha · grupos {group, buttons} · objetos inline (mesclados com controls[name])
  *   buttonsMD / buttonsSM / buttonsXS: listas usadas quando o editor é mais estreito que sizeLG / sizeMD / sizeSM
  *   removeButtons: ['italic', 'nomeDoGrupo']   extraButtons: [...] (acrescentados ao fim)
+ *   buttonsTouch: ordem dos botões no modo de toque (opção touchMode); o que não couber vai para o painel "…"
+ *   touchGroups: [{label, buttons}] — grupos do painel "…" no modo de toque
  *   toolbarAdaptive: true — o que não couber vai para o botão "…"
  *
  * Definições (DText.config.control(nome, def) ou opção controls):
@@ -3689,8 +3743,13 @@
 		toolbarAdaptive: true,
 		buttonsMD: null,
 		buttonsSM: null,
-		buttonsXS: null
+		buttonsXS: null,
+		buttonsTouch: null,
+		touchGroups: []
 	});
+
+	/** Comandos que se costuma repetir: no modo de toque não fecham o painel */
+	var REPEAT = ['undo', 'redo', 'fontsizedown', 'fontsizeup', 'indent', 'outdent'];
 
 	var NEWLINE = { newline: true };
 
@@ -3746,6 +3805,9 @@
 		/** Lista de botões conforme a largura do editor */
 		_listForWidth(w) {
 			var o = this.editor.o;
+			if (this.editor.isTouch && o.buttonsTouch) {
+				return { key: 'TOUCH', list: o.buttonsTouch };
+			}
 			if (!w || w >= o.sizeLG) {
 				return { key: 'LG', list: o.buttons };
 			}
@@ -3850,6 +3912,15 @@
 			this._width = w;
 
 			var current = this._flatten(chosen.list);
+			if (chosen.key === 'TOUCH') {
+				// só entra o que a barra completa tem (respeita um CMS que reduziu a opção buttons)
+				var full = this._flatten(o.buttons).map(function (x) {
+					return x.name;
+				});
+				current = current.filter(function (x) {
+					return x.name && full.indexOf(x.name) !== -1;
+				});
+			}
 			this._flatten(o.extraButtons, current);
 			var used = {};
 			current.forEach(function (x) {
@@ -3915,7 +3986,7 @@
 				text: def.text,
 				tooltip: def.tooltip || name,
 				dropdown: dropdown,
-				split: dropdown && !!def.split,
+				split: dropdown && !!def.split && !this.editor.isTouch, // no toque, o botão inteiro abre as opções
 				className: def.showValue ? 'dt-btn-value' : '',
 				onClick: function () {
 					self.exec(item);
@@ -3938,6 +4009,9 @@
 			var def = item.def;
 			if (item.button.isDisabled) {
 				return;
+			}
+			if (editor.isTouch && this.dotsPopup.isOpen && REPEAT.indexOf(item.name) === -1) {
+				this.dotsPopup.close(); // mostra o resultado no texto
 			}
 			if (value === undefined) {
 				value = item.lastValue !== undefined ? item.lastValue : def.value;
@@ -3969,6 +4043,17 @@
 				return;
 			}
 
+			// no toque, tocar numa lista já ligada desliga (não há a seta separada)
+			if (editor.isTouch && def.split && def.exec && Array.isArray(def.list) && item.button.isActive) {
+				this.exec(item);
+				return;
+			}
+			var target = item.button.anchor;
+			if (editor.isTouch && this.dotsPopup.isOpen) {
+				this.dotsPopup.close(true); // as opções ocupam o lugar do painel
+				target = this.dots.el;
+			}
+
 			var list = null;
 			var content;
 			if (def.popup) {
@@ -3995,8 +4080,9 @@
 				content = list.el;
 			}
 
-			popup.open(item.button.anchor, content, {
-				anchor: item.el,
+			popup.open(target, content, {
+				anchor: target,
+				sheet: item.button.label || item.name,
 				className: 'dt-popup-dropdown',
 				parent: this.dotsPopup.isOpen && this.dotsPopup.contains(item.el) ? this.dotsPopup : null,
 				onClose: function () {
@@ -4019,20 +4105,67 @@
 				this.dotsPopup.close();
 				return;
 			}
-			var box = dom.create('div', { class: 'dt-toolbar-overflow', role: 'toolbar' }, null, this.editor.doc);
-			this.hiddenItems.forEach(function (item) {
-				box.appendChild(item.el);
-			});
+			var actions = [];
+			var box;
+			if (this.editor.isTouch) {
+				box = this._touchPanel(actions);
+			} else {
+				box = dom.create('div', { class: 'dt-toolbar-overflow', role: 'toolbar' }, null, this.editor.doc);
+				this.hiddenItems.forEach(function (item) {
+					box.appendChild(item.el);
+				});
+			}
 			this.dotsPopup.open(this.dots.anchor, box, {
 				anchor: this.dots.el,
 				placement: 'bottom-end',
 				className: 'dt-popup-overflow',
+				sheet: this.editor.i18n('Tools'),
+				sheetActions: actions,
 				onClose: function () {
 					self.dots.setExpanded(false);
 					self.layout();
 				}
 			});
 			this.dots.setExpanded(true);
+		}
+
+		/** Painel do modo de toque: botões com nome, em grupos; desfazer e refazer vão para o cabeçalho (actions) */
+		_touchPanel(actions) {
+			var editor = this.editor;
+			var doc = editor.doc;
+			var box = dom.create('div', { class: 'dt-sheet-tools' }, null, doc);
+			var left = this.hiddenItems.filter(function (item) {
+				if (item.name === 'undo' || item.name === 'redo') {
+					actions.push(item.el);
+					return false;
+				}
+				return true;
+			});
+			var add = function (label, items) {
+				if (!items.length) {
+					return;
+				}
+				label = editor.i18n(label);
+				box.appendChild(dom.create('div', { class: 'dt-sheet-group' }, label, doc));
+				box.appendChild(dom.create('div', { class: 'dt-sheet-grid', role: 'group', 'aria-label': label }, items.map(function (item) {
+					return item.el;
+				}), doc));
+			};
+			u.asArray(editor.o.touchGroups).forEach(function (g) {
+				var items = [];
+				g.buttons.forEach(function (name) {
+					left = left.filter(function (item) {
+						if (item.name === name) {
+							items.push(item);
+							return false;
+						}
+						return true;
+					});
+				});
+				add(g.label, items);
+			});
+			add('More', left); // botões próprios do site
+			return box;
 		}
 
 		/** Valor atual de um controle com lista (o item cujo comando está ativo) */
@@ -4091,7 +4224,7 @@
 						var active = false;
 						if (def.isActive) {
 							active = def.isActive(editor, def, b);
-						} else if (!def.list && def.command) {
+						} else if (def.command && (!def.list || (editor.isTouch && def.split))) {
 							var cmd = editor._commands[def.command];
 							active = !!(cmd && cmd.isActive && cmd.isActive.call(editor, def.command, def.value));
 						}
@@ -4395,7 +4528,18 @@
 			'pullquote', '|', 'eraser', '|', 'preview', 'source', 'fullsize'
 		],
 		buttonsSM: ['paragraph', '|', 'bold', 'italic', '|', 'forecolor', '|', 'ul', 'ol', '|', 'link', 'image', 'gallery', '|', 'preview', 'fullsize'],
-		buttonsXS: ['bold', 'italic', '|', 'paragraph', '|', 'link', 'image']
+		buttonsXS: ['bold', 'italic', '|', 'paragraph', '|', 'link', 'image'],
+		// Modo de toque: em ordem de importância, porque o fim da lista é o que vai para o painel "…"
+		buttonsTouch: ['bold', 'italic', 'paragraph', 'link', 'image', 'undo', 'redo', 'ul', 'ol', 'forecolor', 'align', 'gallery', 'table', 'pullquote', 'preview'],
+		touchGroups: [
+			{ label: 'Text', buttons: [
+				'bold', 'italic', 'underline', 'strikethrough', 'forecolor', 'backcolor', 'highlight', 'font', 'fontsize', 'fontsizepx',
+				'fontsizedown', 'fontsizeup', 'changecase', 'superscript', 'subscript', 'code', 'classspan', 'copyformat', 'eraser'
+			] },
+			{ label: 'Paragraph', buttons: ['paragraph', 'align', 'left', 'center', 'right', 'justify', 'ul', 'ol', 'todolist', 'outdent', 'indent', 'lineheight'] },
+			{ label: 'Insert', buttons: ['image', 'gallery', 'video', 'file', 'link', 'anchor', 'table', 'pullquote', 'callout', 'collapse', 'columns', 'hr', 'symbols'] },
+			{ label: 'Tools', buttons: ['preview', 'search', 'selectall', 'source', 'fullsize', 'print'] }
+		]
 	});
 })(window.DText);;
 
@@ -6533,10 +6677,12 @@
 					editor.execCommand('fontsize', it.value);
 				}
 			});
-			setTimeout(function () {
-				input.focus();
-				input.select();
-			}, 30);
+			if (!editor.isTouch) { // no toque o teclado cobriria a lista
+				setTimeout(function () {
+					input.focus();
+					input.select();
+				}, 30);
+			}
 			return dom.create('div', { class: 'dt-fontsize-popup' }, [row, list.el], doc);
 		}
 	});
@@ -15231,7 +15377,12 @@
 				return;
 			}
 			if (!popup.isOpen) {
-				popup.open(r.cloneRange(), build(), { placement: 'top', className: 'dt-popup-inline', restoreSelection: false, offset: 8 });
+				popup.open(r.cloneRange(), build(), {
+					placement: editor.isTouch ? 'bottom' : 'top', // no toque, o menu do próprio celular aparece em cima
+					className: 'dt-popup-inline',
+					restoreSelection: false,
+					offset: editor.isTouch ? 28 : 8
+				});
 			} else {
 				popup.target = r.cloneRange();
 				popup.update && popup.update();
@@ -15987,6 +16138,7 @@ DText.i18n.add('pt_br', {
 	// Interface (fase 2)
 	'Toolbar': 'Barra de ferramentas',
 	'More': 'Mais',
+	'Tools': 'Ferramentas',
 	'More options': 'Mais opções',
 	'Message': 'Mensagem',
 	'Confirm': 'Confirmar',

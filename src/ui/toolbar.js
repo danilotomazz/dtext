@@ -6,6 +6,8 @@
  *     '|' separador · '\n' nova linha · grupos {group, buttons} · objetos inline (mesclados com controls[name])
  *   buttonsMD / buttonsSM / buttonsXS: listas usadas quando o editor é mais estreito que sizeLG / sizeMD / sizeSM
  *   removeButtons: ['italic', 'nomeDoGrupo']   extraButtons: [...] (acrescentados ao fim)
+ *   buttonsTouch: ordem dos botões no modo de toque (opção touchMode); o que não couber vai para o painel "…"
+ *   touchGroups: [{label, buttons}] — grupos do painel "…" no modo de toque
  *   toolbarAdaptive: true — o que não couber vai para o botão "…"
  *
  * Definições (DText.config.control(nome, def) ou opção controls):
@@ -37,8 +39,13 @@
 		toolbarAdaptive: true,
 		buttonsMD: null,
 		buttonsSM: null,
-		buttonsXS: null
+		buttonsXS: null,
+		buttonsTouch: null,
+		touchGroups: []
 	});
+
+	/** Comandos que se costuma repetir: no modo de toque não fecham o painel */
+	var REPEAT = ['undo', 'redo', 'fontsizedown', 'fontsizeup', 'indent', 'outdent'];
 
 	var NEWLINE = { newline: true };
 
@@ -94,6 +101,9 @@
 		/** Lista de botões conforme a largura do editor */
 		_listForWidth(w) {
 			var o = this.editor.o;
+			if (this.editor.isTouch && o.buttonsTouch) {
+				return { key: 'TOUCH', list: o.buttonsTouch };
+			}
 			if (!w || w >= o.sizeLG) {
 				return { key: 'LG', list: o.buttons };
 			}
@@ -198,6 +208,15 @@
 			this._width = w;
 
 			var current = this._flatten(chosen.list);
+			if (chosen.key === 'TOUCH') {
+				// só entra o que a barra completa tem (respeita um CMS que reduziu a opção buttons)
+				var full = this._flatten(o.buttons).map(function (x) {
+					return x.name;
+				});
+				current = current.filter(function (x) {
+					return x.name && full.indexOf(x.name) !== -1;
+				});
+			}
 			this._flatten(o.extraButtons, current);
 			var used = {};
 			current.forEach(function (x) {
@@ -263,7 +282,7 @@
 				text: def.text,
 				tooltip: def.tooltip || name,
 				dropdown: dropdown,
-				split: dropdown && !!def.split,
+				split: dropdown && !!def.split && !this.editor.isTouch, // no toque, o botão inteiro abre as opções
 				className: def.showValue ? 'dt-btn-value' : '',
 				onClick: function () {
 					self.exec(item);
@@ -286,6 +305,9 @@
 			var def = item.def;
 			if (item.button.isDisabled) {
 				return;
+			}
+			if (editor.isTouch && this.dotsPopup.isOpen && REPEAT.indexOf(item.name) === -1) {
+				this.dotsPopup.close(); // mostra o resultado no texto
 			}
 			if (value === undefined) {
 				value = item.lastValue !== undefined ? item.lastValue : def.value;
@@ -317,6 +339,17 @@
 				return;
 			}
 
+			// no toque, tocar numa lista já ligada desliga (não há a seta separada)
+			if (editor.isTouch && def.split && def.exec && Array.isArray(def.list) && item.button.isActive) {
+				this.exec(item);
+				return;
+			}
+			var target = item.button.anchor;
+			if (editor.isTouch && this.dotsPopup.isOpen) {
+				this.dotsPopup.close(true); // as opções ocupam o lugar do painel
+				target = this.dots.el;
+			}
+
 			var list = null;
 			var content;
 			if (def.popup) {
@@ -343,8 +376,9 @@
 				content = list.el;
 			}
 
-			popup.open(item.button.anchor, content, {
-				anchor: item.el,
+			popup.open(target, content, {
+				anchor: target,
+				sheet: item.button.label || item.name,
 				className: 'dt-popup-dropdown',
 				parent: this.dotsPopup.isOpen && this.dotsPopup.contains(item.el) ? this.dotsPopup : null,
 				onClose: function () {
@@ -367,20 +401,67 @@
 				this.dotsPopup.close();
 				return;
 			}
-			var box = dom.create('div', { class: 'dt-toolbar-overflow', role: 'toolbar' }, null, this.editor.doc);
-			this.hiddenItems.forEach(function (item) {
-				box.appendChild(item.el);
-			});
+			var actions = [];
+			var box;
+			if (this.editor.isTouch) {
+				box = this._touchPanel(actions);
+			} else {
+				box = dom.create('div', { class: 'dt-toolbar-overflow', role: 'toolbar' }, null, this.editor.doc);
+				this.hiddenItems.forEach(function (item) {
+					box.appendChild(item.el);
+				});
+			}
 			this.dotsPopup.open(this.dots.anchor, box, {
 				anchor: this.dots.el,
 				placement: 'bottom-end',
 				className: 'dt-popup-overflow',
+				sheet: this.editor.i18n('Tools'),
+				sheetActions: actions,
 				onClose: function () {
 					self.dots.setExpanded(false);
 					self.layout();
 				}
 			});
 			this.dots.setExpanded(true);
+		}
+
+		/** Painel do modo de toque: botões com nome, em grupos; desfazer e refazer vão para o cabeçalho (actions) */
+		_touchPanel(actions) {
+			var editor = this.editor;
+			var doc = editor.doc;
+			var box = dom.create('div', { class: 'dt-sheet-tools' }, null, doc);
+			var left = this.hiddenItems.filter(function (item) {
+				if (item.name === 'undo' || item.name === 'redo') {
+					actions.push(item.el);
+					return false;
+				}
+				return true;
+			});
+			var add = function (label, items) {
+				if (!items.length) {
+					return;
+				}
+				label = editor.i18n(label);
+				box.appendChild(dom.create('div', { class: 'dt-sheet-group' }, label, doc));
+				box.appendChild(dom.create('div', { class: 'dt-sheet-grid', role: 'group', 'aria-label': label }, items.map(function (item) {
+					return item.el;
+				}), doc));
+			};
+			u.asArray(editor.o.touchGroups).forEach(function (g) {
+				var items = [];
+				g.buttons.forEach(function (name) {
+					left = left.filter(function (item) {
+						if (item.name === name) {
+							items.push(item);
+							return false;
+						}
+						return true;
+					});
+				});
+				add(g.label, items);
+			});
+			add('More', left); // botões próprios do site
+			return box;
 		}
 
 		/** Valor atual de um controle com lista (o item cujo comando está ativo) */
@@ -439,7 +520,7 @@
 						var active = false;
 						if (def.isActive) {
 							active = def.isActive(editor, def, b);
-						} else if (!def.list && def.command) {
+						} else if (def.command && (!def.list || (editor.isTouch && def.split))) {
 							var cmd = editor._commands[def.command];
 							active = !!(cmd && cmd.isActive && cmd.isActive.call(editor, def.command, def.value));
 						}

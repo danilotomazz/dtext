@@ -10,6 +10,7 @@
  *
  * Opções de open(): placement, className, offset, onClose(popup), anchor (elemento que não conta como
  * "clique fora", ex.: o botão que abriu), parent (outro Popup — cliques nele não fecham este),
+ * sheet: 'Título' (no modo de toque, abre como painel na parte de baixo da tela), sheetActions: [nós do cabeçalho],
  * restoreSelection (padrão true: ao fechar, a seleção salva volta), focus (foca o 1º campo).
  *
  * Fecha com Esc, clique fora, quando o alvo some do documento ou o editor é destruído.
@@ -54,6 +55,11 @@
 
 			var el = this.el = ui.box(editor, ['dt-popup', opts.className].filter(Boolean).join(' '));
 			el.setAttribute('role', opts.role || 'dialog');
+			this.isSheet = !!(opts.sheet && editor.isTouch);
+			if (this.isSheet) {
+				el.classList.add('dt-sheet');
+				el.appendChild(this._sheetHeader());
+			}
 			this.body = dom.create('div', { class: 'dt-popup-content' }, null, editor.doc);
 			el.appendChild(this.body);
 			this.setContent(content);
@@ -99,6 +105,10 @@
 			};
 			listen(win, 'scroll', this._reposition, true);
 			listen(win, 'resize', this._reposition);
+			if (editor.isTouch && win.visualViewport) {
+				listen(win.visualViewport, 'resize', this._reposition); // teclado abriu ou fechou
+				listen(win.visualViewport, 'scroll', this._reposition);
+			}
 
 			this.isOpen = true;
 			this.update();
@@ -139,7 +149,36 @@
 				this.close();
 				return;
 			}
+			if (this.isSheet) {
+				this._placeSheet();
+				return;
+			}
 			ui.place(this.el, t, this.opts);
+		}
+
+		/** Cabeçalho do painel: título, ações e fechar */
+		_sheetHeader() {
+			var self = this;
+			var editor = this.editor;
+			var label = editor.i18n('Close');
+			var close = dom.create('button', { type: 'button', class: 'dt-btn dt-sheet-close', title: label, 'aria-label': label },
+				DText.icons.element('close', editor.doc), editor.doc);
+			close.addEventListener('click', function () {
+				self.close();
+			});
+			this.el.setAttribute('aria-label', this.opts.sheet);
+			return dom.create('div', { class: 'dt-sheet-header' },
+				[dom.create('div', { class: 'dt-sheet-title' }, this.opts.sheet, editor.doc)].concat(this.opts.sheetActions || [], close), editor.doc);
+		}
+
+		/** Painel encostado na base da área visível (acima do teclado, se estiver aberto) */
+		_placeSheet() {
+			var win = this.editor.win;
+			var vv = win.visualViewport;
+			var height = vv ? vv.height : win.innerHeight;
+			var bottom = vv ? win.innerHeight - vv.offsetTop - vv.height : 0;
+			this.el.style.bottom = Math.max(0, Math.round(bottom)) + 'px';
+			this.el.style.maxHeight = Math.round(height * 0.75) + 'px';
 		}
 
 		/** Clique dentro deste popup ou de um popup filho aberto */

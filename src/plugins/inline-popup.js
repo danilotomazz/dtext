@@ -103,7 +103,12 @@
 				return;
 			}
 			if (!popup.isOpen) {
-				popup.open(r.cloneRange(), build(), { placement: 'top', className: 'dt-popup-inline', restoreSelection: false, offset: 8 });
+				popup.open(r.cloneRange(), build(), {
+					placement: editor.isTouch ? 'bottom' : 'top', // no toque, o menu do próprio celular aparece em cima
+					className: 'dt-popup-inline',
+					restoreSelection: false,
+					offset: editor.isTouch ? 28 : 8
+				});
 			} else {
 				popup.target = r.cloneRange();
 				popup.update && popup.update();

@@ -27,7 +27,8 @@
 	var editor = window.editor = DText.make('#descricao', {
 		language: 'pt_br',
 		minHeight: 320,
-		maxHeight: 640,
+		// no celular o texto cresce com a página, sem rolagem dentro de rolagem
+		maxHeight: window.matchMedia('(pointer: coarse)').matches ? null : 640,
 		// num CMS: imageUploadUrl / fileUploadUrl apontando para php/upload-imagem.php e php/upload-arquivo.php
 		imageUpload: window.DTextFakeImageUpload,
 		imageMaxWidth: 1600,

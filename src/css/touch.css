@@ -1,0 +1,392 @@
+/*
+ * DText — modo de toque (celular e tablet): alvos de 44 px, barra fixa no topo e painéis na parte de baixo da tela.
+ * Tudo depende da classe .dt-touch (opção touchMode); sem ela este arquivo não tem efeito.
+ */
+
+.dt-touch {
+	--dt-btn-size: 44px;
+	--dt-icon-size: 22px;
+}
+
+.dt-btn-label {
+	display: none;
+}
+
+/* ---- Barra principal: acompanha a rolagem da página ---- */
+/* site com cabeçalho fixo: defina --dt-toolbar-top com a altura dele */
+.dt-touch .dt-toolbar-wrap {
+	position: sticky;
+	top: var(--dt-toolbar-top, 0px);
+	z-index: 6;
+}
+
+.dt-touch.dt-fullsize .dt-toolbar-wrap {
+	top: 0;
+}
+
+.dt-touch .dt-toolbar {
+	padding: 4px;
+}
+
+.dt-touch .dt-toolbar-row {
+	gap: 4px;
+}
+
+.dt-touch .dt-btn {
+	border-radius: 8px;
+	touch-action: manipulation; /* sem zoom no toque duplo */
+}
+
+/* no toque não existe "passar o mouse": evita o botão ficar marcado depois do toque */
+@media (hover: none) {
+	.dt-touch .dt-btn:hover {
+		background: transparent;
+	}
+
+	.dt-touch .dt-btn.dt-active:hover,
+	.dt-touch .dt-btn-wrap.dt-active > .dt-btn:hover,
+	.dt-touch .dt-btn-wrap.dt-open > .dt-btn:hover {
+		background: var(--dt-active-bg);
+	}
+}
+
+.dt-touch .dt-btn:active {
+	background: var(--dt-active-bg);
+}
+
+.dt-touch .dt-btn-wrap-dots .dt-btn-caret {
+	display: none;
+}
+
+/* a faixa de cor fica só no ícone, não na setinha */
+.dt-touch .dt-btn-colorbar .dt-btn-caret .dt-icon {
+	height: 14px;
+	border-bottom: 0;
+}
+
+/* ---- Barra de status: quebra a linha em vez de alargar a página ---- */
+.dt-touch .dt-path {
+	display: none;
+}
+
+.dt-touch .dt-statusbar-right {
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0 12px;
+	min-width: 0;
+}
+
+.dt-touch .dt-stat {
+	white-space: normal;
+}
+
+/* ---- Painel na parte de baixo ---- */
+.dt-popup.dt-sheet {
+	right: 0;
+	left: 0;
+	width: 100%;
+	max-width: 640px;
+	margin: 0 auto;
+	border-width: 1px 0 0;
+	border-radius: 16px 16px 0 0;
+	/* o anel escurece a página sem cobrir o toque fora, que fecha o painel */
+	box-shadow: 0 0 0 100vmax rgba(15, 23, 42, 0.22);
+	overscroll-behavior: contain;
+	animation: dt-sheet-in 0.18s ease-out;
+}
+
+@keyframes dt-sheet-in {
+	from { transform: translateY(40px); }
+	to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dt-popup.dt-sheet {
+		animation: none;
+	}
+}
+
+.dt-sheet-header {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 8px 6px 16px;
+	border-bottom: 1px solid var(--dt-border);
+	background: var(--dt-bg);
+}
+
+.dt-sheet-title {
+	flex: 1 1 auto;
+	overflow: hidden;
+	font-size: 16px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.dt-sheet .dt-popup-content {
+	padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.dt-sheet .dt-popup-content > * {
+	width: auto;
+	max-width: none;
+}
+
+/* Ferramentas em grupos: ícone com o nome embaixo */
+.dt-sheet-tools {
+	padding: 4px 12px 16px;
+}
+
+.dt-sheet-group {
+	margin: 12px 4px 6px;
+	color: var(--dt-muted);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.dt-sheet-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+	gap: 6px;
+}
+
+.dt-sheet-grid .dt-btn-wrap {
+	display: flex;
+}
+
+.dt-sheet-grid .dt-btn {
+	position: relative;
+	flex: 1 1 auto;
+	flex-direction: column;
+	justify-content: flex-start;
+	gap: 6px;
+	width: 100%;
+	height: auto;
+	min-height: 72px;
+	padding: 12px 4px 8px;
+	background: var(--dt-panel-bg);
+}
+
+.dt-sheet-grid .dt-btn-label {
+	display: block;
+	max-width: 100%;
+	font-size: 13px;
+	line-height: 1.25;
+	text-align: center;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+/* o nome já aparece embaixo; o texto curto só fica quando faz o papel de ícone (ex.: 16px) */
+.dt-sheet-grid .dt-icon + .dt-btn-text {
+	display: none;
+}
+
+.dt-sheet-grid .dt-btn-text {
+	height: var(--dt-icon-size);
+	font-weight: 600;
+	line-height: var(--dt-icon-size);
+}
+
+.dt-sheet-grid .dt-btn-caret {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	color: var(--dt-muted);
+}
+
+/* ---- Conteúdo dos painéis e popups ---- */
+.dt-touch .dt-list-item {
+	min-height: 48px;
+	padding: 8px 16px;
+	font-size: 16px;
+}
+
+.dt-touch .dt-button {
+	min-height: 44px;
+	padding: 8px 16px;
+	border-radius: 8px;
+}
+
+/* 16px: com menos que isso o iPhone dá zoom ao focar o campo */
+.dt-touch .dt-input {
+	min-height: 44px;
+	font-size: 16px;
+}
+
+.dt-touch .dt-check {
+	min-height: 44px;
+	gap: 10px;
+}
+
+.dt-touch .dt-checkbox {
+	width: 22px;
+	height: 22px;
+}
+
+.dt-touch .dt-slider {
+	min-height: 44px;
+}
+
+.dt-touch .dt-tab {
+	min-height: 44px;
+}
+
+.dt-touch .dt-color-picker {
+	gap: 12px;
+	padding: 12px;
+}
+
+.dt-touch .dt-color-grid {
+	grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+	gap: 6px;
+}
+
+.dt-touch .dt-swatch {
+	border-radius: 6px;
+}
+
+.dt-touch .dt-color-native {
+	flex-basis: 44px;
+	width: 44px;
+	height: 44px;
+}
+
+.dt-touch .dt-color-custom {
+	gap: 8px;
+}
+
+.dt-touch .dt-fontsize-custom {
+	gap: 10px;
+	padding: 12px 16px;
+}
+
+.dt-touch .dt-fontsize-input {
+	width: 90px;
+}
+
+.dt-touch .dt-fontsize-popup .dt-list {
+	max-height: none;
+}
+
+/* tabela: no dedo, escolher linhas e colunas pelos botões − e + é mais preciso que a grade */
+.dt-touch .dt-table-grid,
+.dt-touch .dt-table-picker-label {
+	display: none;
+}
+
+.dt-touch .dt-table-picker {
+	gap: 12px;
+	padding: 16px;
+}
+
+.dt-touch .dt-symbols-grid {
+	grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+	gap: 6px;
+	max-height: 50vh;
+}
+
+.dt-touch .dt-symbol {
+	height: 44px;
+	font-size: 20px;
+}
+
+.dt-touch .dt-callout-popup .dt-btn {
+	height: 44px;
+	font-size: 14px;
+}
+
+.dt-touch .dt-table-popup .dt-button {
+	padding: 8px 12px;
+	font-size: 14px;
+}
+
+.dt-touch .dt-about-btn {
+	min-height: 32px;
+}
+
+/* janelas no alto da tela: o teclado aberto não cobre os botões */
+.dt-touch.dt-dialog-overlay {
+	align-items: flex-start;
+	padding: 12px;
+}
+
+.dt-touch .dt-dialog {
+	max-width: calc(100vw - 24px);
+}
+
+/* alças da imagem: marca de 18 px com área de toque de 44 px */
+.dt-touch .dt-resizer-handle {
+	width: 18px;
+	height: 18px;
+}
+
+.dt-touch .dt-resizer-handle::after {
+	content: '';
+	position: absolute;
+	inset: -15px;
+}
+
+/* ---- Localizar e substituir: campo numa linha, botões na outra; fica presa abaixo da barra ---- */
+.dt-touch .dt-search {
+	position: sticky;
+	top: calc(var(--dt-toolbar-top, 0px) + 53px);
+	z-index: 5;
+}
+
+.dt-touch.dt-fullsize .dt-search {
+	top: 53px;
+}
+
+.dt-touch .dt-search-row {
+	flex-wrap: wrap;
+}
+
+.dt-touch .dt-search .dt-input {
+	flex: 1 1 60%;
+	max-width: none;
+	height: 44px;
+	padding: 8px 12px;
+}
+
+.dt-touch .dt-search .dt-search-replace {
+	flex-basis: 100%;
+}
+
+.dt-touch .dt-search .dt-btn {
+	width: 44px;
+	height: 44px;
+}
+
+.dt-touch .dt-search-count {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding-left: 8px;
+	font-size: 14px;
+}
+
+.dt-touch .dt-search-opt,
+.dt-touch .dt-search-text-btn {
+	font-size: 15px;
+}
+
+.dt-touch .dt-search-spacer {
+	display: none;
+}
+
+/* ---- Imagem: largura numa linha só dela ---- */
+.dt-touch .dt-image-width-popup {
+	flex: 1 1 100%;
+	flex-wrap: wrap;
+	gap: 0 16px;
+	padding: 0 8px;
+	border: 0;
+}
+
+.dt-touch .dt-image-width-popup .dt-slider-box {
+	width: 180px;
+}

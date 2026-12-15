@@ -76,6 +76,9 @@
 
 			this.language = DText.i18n.resolve(this.o.language, this.o.defaultLanguage);
 
+			/** Modo de toque ligado? (opção touchMode) */
+			this.isTouch = this.o.touchMode === 'auto' ? !!(this.win.matchMedia && this.win.matchMedia('(pointer: coarse)').matches) : !!this.o.touchMode;
+
 			this._buildDOM();
 			this._bindOptionEvents();
 
@@ -112,7 +115,7 @@
 
 			this.container = dom.create('div', {
 				id: this.id,
-				class: ['dt-container', 'dt-theme-' + o.theme, o.className].filter(Boolean).join(' '),
+				class: ['dt-container', 'dt-theme-' + o.theme, this.isTouch ? 'dt-touch' : '', o.className].filter(Boolean).join(' '),
 				dir: o.direction || null,
 				'data-dt-lang': this.language
 			}, null, doc);

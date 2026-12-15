@@ -78,6 +78,7 @@
 		"css/ui.css",
 		"css/dialog.css",
 		"css/form.css",
-		"css/content.css"
+		"css/content.css",
+		"css/touch.css"
 	]
 }

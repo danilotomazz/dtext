@@ -52,6 +52,8 @@
 
 		/** Barra de ferramentas (desenhada a partir da fase 2) */
 		toolbar: true,
+		/** Modo de toque (botões de 44 px, painéis na parte de baixo): 'auto' liga em celular e tablet; true | false força */
+		touchMode: 'auto',
 		buttons: [],
 		removeButtons: [],
 		extraButtons: [],

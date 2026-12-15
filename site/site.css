@@ -3,6 +3,7 @@
 	--ink: #0f172a; --text: #334155; --muted: #64748b; --line: #e2e8f0; --soft: #f8fafc;
 	--accent: #4f46e5; --accent-dark: #4338ca; --accent-soft: #eef2ff;
 	--danger: #b91c1c; --ok: #15803d; --radius: 14px; --top-h: 64px;
+	--dt-toolbar-top: var(--top-h); /* no celular, a barra do editor para logo abaixo do cabeçalho */
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--top-h) + 12px); }
@@ -128,6 +129,9 @@ textarea.input { min-height: 78px; resize: vertical; }
 .article-text summary { cursor: pointer; }
 
 @media (max-width: 860px) {
+	/* tela pequena: o cabeçalho rola junto e deixa o espaço para a barra do editor */
+	:root { --dt-toolbar-top: 0px; }
+	.top { position: relative; }
 	.menu-btn { display: grid; }
 	.menu { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 16px 16px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 16px 24px -16px rgba(15, 23, 42, .25); }
 	.menu.open { display: flex; }

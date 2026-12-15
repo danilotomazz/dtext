@@ -170,6 +170,7 @@ DText.i18n.add('pt_br', {
 	// Interface (fase 2)
 	'Toolbar': 'Barra de ferramentas',
 	'More': 'Mais',
+	'Tools': 'Ferramentas',
 	'More options': 'Mais opções',
 	'Message': 'Mensagem',
 	'Confirm': 'Confirmar',

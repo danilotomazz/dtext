@@ -120,6 +120,17 @@
 			'pullquote', '|', 'eraser', '|', 'preview', 'source', 'fullsize'
 		],
 		buttonsSM: ['paragraph', '|', 'bold', 'italic', '|', 'forecolor', '|', 'ul', 'ol', '|', 'link', 'image', 'gallery', '|', 'preview', 'fullsize'],
-		buttonsXS: ['bold', 'italic', '|', 'paragraph', '|', 'link', 'image']
+		buttonsXS: ['bold', 'italic', '|', 'paragraph', '|', 'link', 'image'],
+		// Modo de toque: em ordem de importância, porque o fim da lista é o que vai para o painel "…"
+		buttonsTouch: ['bold', 'italic', 'paragraph', 'link', 'image', 'undo', 'redo', 'ul', 'ol', 'forecolor', 'align', 'gallery', 'table', 'pullquote', 'preview'],
+		touchGroups: [
+			{ label: 'Text', buttons: [
+				'bold', 'italic', 'underline', 'strikethrough', 'forecolor', 'backcolor', 'highlight', 'font', 'fontsize', 'fontsizepx',
+				'fontsizedown', 'fontsizeup', 'changecase', 'superscript', 'subscript', 'code', 'classspan', 'copyformat', 'eraser'
+			] },
+			{ label: 'Paragraph', buttons: ['paragraph', 'align', 'left', 'center', 'right', 'justify', 'ul', 'ol', 'todolist', 'outdent', 'indent', 'lineheight'] },
+			{ label: 'Insert', buttons: ['image', 'gallery', 'video', 'file', 'link', 'anchor', 'table', 'pullquote', 'callout', 'collapse', 'columns', 'hr', 'symbols'] },
+			{ label: 'Tools', buttons: ['preview', 'search', 'selectall', 'source', 'fullsize', 'print'] }
+		]
 	});
 })(window.DText);

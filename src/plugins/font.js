@@ -184,10 +184,12 @@
 					editor.execCommand('fontsize', it.value);
 				}
 			});
-			setTimeout(function () {
-				input.focus();
-				input.select();
-			}, 30);
+			if (!editor.isTouch) { // no toque o teclado cobriria a lista
+				setTimeout(function () {
+					input.focus();
+					input.select();
+				}, 30);
+			}
 			return dom.create('div', { class: 'dt-fontsize-popup' }, [row, list.el], doc);
 		}
 	});

@@ -62,6 +62,11 @@
 				}
 			}
 			this.button.appendChild(this.textEl);
+			if (editor.isTouch && tooltip) {
+				// nome visível no painel de ferramentas do modo de toque (sem o atalho de teclado)
+				this.label = tooltip.replace(/\s*\([^)]*\)$/, '').replace('/', '/\u200b'); // pode quebrar a linha depois da barra
+				this.button.appendChild(dom.create('span', { class: 'dt-btn-label', 'aria-hidden': 'true' }, this.label, doc));
+			}
 			this.el.appendChild(this.button);
 
 			if (opts.dropdown && !opts.split) {

@@ -58,7 +58,7 @@
 		 */
 		box: function (editor, className, tag) {
 			var el = dom.create(tag || 'div', {
-				class: ['dt-box', 'dt-theme-' + ui.theme(editor), className].filter(Boolean).join(' '),
+				class: ['dt-box', 'dt-theme-' + ui.theme(editor), editor.isTouch ? 'dt-touch' : '', className].filter(Boolean).join(' '),
 				dir: editor.o.direction || null,
 				'data-dt-editor': editor.id
 			}, null, editor.doc);
@@ -110,6 +110,9 @@
 			var win = el.ownerDocument.defaultView;
 			var vw = win.innerWidth;
 			var vh = win.innerHeight;
+			if (win.visualViewport && el.classList.contains('dt-touch')) {
+				vh = Math.min(vh, win.visualViewport.offsetTop + win.visualViewport.height); // não fica atrás do teclado
+			}
 			var gap = opts.offset === undefined ? 4 : opts.offset;
 			var margin = 8;
 			var parts = String(opts.placement || 'bottom-start').split('-');
